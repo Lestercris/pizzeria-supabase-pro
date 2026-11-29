@@ -11,8 +11,10 @@
   
   <!-- Fuentes y Estilos -->
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="admin.css">
   <link rel="stylesheet" href="admin-mobile.css?v=2">
+  <link rel="stylesheet" href="manual.css?v=1">
 </head>
 <body>
 
@@ -43,6 +45,7 @@
     <button onclick="mostrarSeccion('pedidos', event)">📋 Pedidos</button>
     <button onclick="mostrarSeccion('slider', event)">🖼️ Slider</button>
     <button onclick="mostrarSeccion('resenas', event)">⭐ Reseñas</button>
+    <button onclick="mostrarSeccion('manual', event)">📘 Manual de uso</button>
     
     <!-- 🔥 PESTAÑAS CRÍTICAS (Solo Súper Admin) -->
     <button class="super-admin-only" id="btn-config" onclick="mostrarSeccion('configuracion', event)" style="display:none;">⚙️ Configuración</button>
@@ -109,6 +112,508 @@
       <h1>Gestión de Reseñas</h1>
       <div class="seccion-card">
         <div id="lista-resenas-admin"></div>
+      </div>
+    </div>
+
+    <!-- SECCIÓN: MANUAL DE USO -->
+    <div id="seccion-manual" style="display: none;">
+      <div class="manual">
+        <div class="manual-toolbar manual-no-print">
+          <span>Manual de uso · Edición 2026</span>
+          <button type="button" class="manual-btn manual-btn-dark" onclick="window.print()">🖨️ Imprimir / PDF</button>
+        </div>
+
+        <header class="manual-cover">
+          <div class="manual-cover-top">
+            <span class="manual-kicker">Guía oficial</span>
+            <span>Edición 2026 · Nº 01</span>
+          </div>
+          <div class="manual-cover-main">
+            <div>
+              <h1>Manual<br><em>de uso</em></h1>
+              <p class="manual-dek">Todo lo que necesitas para llevar la pizzería desde el panel: tu carta, las promociones, los pedidos y los pequeños detalles que hacen que todo funcione.</p>
+              <div class="manual-cover-actions">
+                <a class="manual-btn manual-btn-light" href="#manual-acceso">Empezar por el principio →</a>
+                <button type="button" class="manual-btn manual-btn-outline" onclick="window.print()">Imprimir / PDF</button>
+              </div>
+              <div class="manual-meta-chips">
+                <span class="manual-chip">7 capítulos</span>
+                <span class="manual-chip">Lectura de 12 min</span>
+                <span class="manual-chip">Edición 2026</span>
+              </div>
+            </div>
+            <div class="manual-cover-art" aria-hidden="true">
+              <svg viewBox="0 0 320 320" role="img" aria-label="Ilustración de una porción de pizza">
+                <circle cx="160" cy="160" r="142" fill="none" stroke="rgba(241,196,15,.3)" stroke-width="1"/>
+                <circle cx="160" cy="160" r="112" fill="none" stroke="rgba(241,196,15,.14)" stroke-width="1"/>
+                <path d="M160 272 L86 94 Q160 64 234 94 Z" fill="rgba(241,196,15,.08)" stroke="#f1c40f" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M104 112 Q160 88 216 112" fill="none" stroke="#f1c40f" stroke-width="9" stroke-linecap="round"/>
+                <circle cx="132" cy="152" r="10" fill="#f1c40f" opacity=".75"/>
+                <circle cx="188" cy="164" r="9" fill="#f1c40f" opacity=".65"/>
+                <circle cx="146" cy="210" r="8" fill="#f1c40f" opacity=".55"/>
+                <path d="M178 206 q14 -10 24 4 q-12 12 -24 -4" fill="none" stroke="#7bed9f" stroke-width="3"/>
+                <text x="160" y="304" text-anchor="middle" fill="rgba(255,248,236,.55)" font-family="Poppins, sans-serif" font-size="9" letter-spacing="3">PIZZA ARTESANA</text>
+              </svg>
+            </div>
+          </div>
+          <div class="manual-cover-footer">
+            <span>Pizzería Hermanos Rivas</span>
+            <span>Lorca · Murcia</span>
+            <span>Panel de administración</span>
+          </div>
+        </header>
+
+        <nav class="manual-toc" id="manual-indice" aria-label="Índice del manual">
+          <div class="manual-toc-head">
+            <div>
+              <p class="manual-kicker">En este número</p>
+              <h2>Lo que vas a encontrar</h2>
+            </div>
+          </div>
+          <div class="manual-toc-grid">
+            <a class="manual-toc-card" href="#manual-acceso">
+              <span class="manual-toc-num">01</span>
+              <strong>Acceso y roles</strong>
+              <small>Quién puede hacer qué y cómo entrar al panel.</small>
+            </a>
+            <a class="manual-toc-card" href="#manual-productos">
+              <span class="manual-toc-num">02</span>
+              <strong>Productos y promociones</strong>
+              <small>Crea, edita y publica tu carta en la web.</small>
+            </a>
+            <a class="manual-toc-card" href="#manual-pedidos">
+              <span class="manual-toc-num">03</span>
+              <strong>Pedidos</strong>
+              <small>Del primer aviso al pedido entregado.</small>
+            </a>
+            <a class="manual-toc-card" href="#manual-contenido">
+              <span class="manual-toc-num">04</span>
+              <strong>Slider y reseñas</strong>
+              <small>La imagen de la pizzería y la voz de los clientes.</small>
+            </a>
+            <a class="manual-toc-card" href="#manual-configuracion">
+              <span class="manual-toc-num">05</span>
+              <strong>Configuración</strong>
+              <small>Datos, pagos, mantenimiento y Navidad.</small>
+              <span class="manual-toc-badge">Super admin</span>
+            </a>
+            <a class="manual-toc-card" href="#manual-usuarios">
+              <span class="manual-toc-num">06</span>
+              <strong>Usuarios</strong>
+              <small>El equipo, sus roles y sus accesos.</small>
+              <span class="manual-toc-badge">Super admin</span>
+            </a>
+            <a class="manual-toc-card" href="#manual-extras">
+              <span class="manual-toc-num">07</span>
+              <strong>Extras y dudas</strong>
+              <small>Instalar la app, Navidad y preguntas frecuentes.</small>
+            </a>
+          </div>
+        </nav>
+
+        <section class="manual-chapter" id="manual-acceso">
+          <div class="manual-chapter-head">
+            <span class="manual-chapter-num">01</span>
+            <div>
+              <p class="manual-kicker">Primeros pasos</p>
+              <h2>Acceso y roles</h2>
+            </div>
+          </div>
+          <p class="manual-lead">El panel tiene dos niveles de acceso. Saber cuál es el tuyo te ahorra tiempo y evita cambios accidentales.</p>
+          <div class="manual-grid">
+            <div>
+              <h3>Quién puede hacer qué</h3>
+              <div class="manual-table-wrap">
+                <table class="manual-table">
+                  <thead>
+                    <tr><th>Área</th><th>Admin</th><th>Super admin</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>Productos y promociones</td><td>Sí</td><td>Sí</td></tr>
+                    <tr><td>Pedidos</td><td>Sí</td><td>Sí</td></tr>
+                    <tr><td>Slider y reseñas</td><td>Sí</td><td>Sí</td></tr>
+                    <tr><td>Manual de uso</td><td>Sí</td><td>Sí</td></tr>
+                    <tr><td>Configuración de la web</td><td>No</td><td>Sí</td></tr>
+                    <tr><td>Usuarios y permisos</td><td>No</td><td>Sí</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <h3>Cómo entrar</h3>
+              <ol class="manual-steps">
+                <li><strong>Abre el panel</strong><p>Entra en <strong>admin.html</strong> desde el enlace habitual de administración.</p></li>
+                <li><strong>Escribe tu correo y contraseña</strong><p>Usa la cuenta que te ha creado el super administrador.</p></li>
+                <li><strong>Pulsa “Entrar al Panel”</strong><p>Verás tu nombre y tu rol en la esquina superior del menú lateral.</p></li>
+              </ol>
+              <div class="manual-callout">
+                <strong>Consejo de la casa</strong>
+                Si no ves <em>Configuración</em> o <em>Usuarios</em>, no es un error: esas áreas están reservadas al super administrador.
+              </div>
+            </div>
+            <aside class="manual-aside">
+              <p class="manual-kicker">La regla de oro</p>
+              <h3>Una cuenta, una persona</h3>
+              <p>No compartas la contraseña del super administrador. Crea una cuenta para cada persona del equipo y así sabrás siempre quién hizo cada cambio.</p>
+              <p>La sesión caduca a los <strong>50 minutos</strong> por seguridad. Si el panel te pide entrar de nuevo, vuelve a identificarte.</p>
+              <div class="manual-quote">“Si no ves una opción, no es un error: es tu rol.”</div>
+              <p><a href="#manual-indice">↑ Volver al índice</a></p>
+            </aside>
+          </div>
+          <p class="manual-back"><a href="#manual-indice">↑ Volver al índice</a></p>
+        </section>
+
+        <section class="manual-chapter" id="manual-productos">
+          <div class="manual-chapter-head">
+            <span class="manual-chapter-num">02</span>
+            <div>
+              <p class="manual-kicker">Tu carta</p>
+              <h2>Productos y promociones</h2>
+            </div>
+          </div>
+          <p class="manual-lead">Todo lo que aparece en la web se crea desde <strong>Productos</strong>. Con una ficha bien hecha, el cliente sabe qué pide antes de pedirlo.</p>
+          <div class="manual-grid">
+            <div>
+              <h3>Crear un producto en 5 pasos</h3>
+              <ol class="manual-steps">
+                <li><strong>Entra en “Productos”</strong><p>Es la primera opción del menú lateral. Verás todas las fichas actuales.</p></li>
+                <li><strong>Pulsa “+ Nuevo Producto”</strong><p>Se abre el formulario con el ID automático y los campos vacíos.</p></li>
+                <li><strong>Rellena nombre, precio y categoría</strong><p>El nombre y el precio son obligatorios. La categoría decide en qué filtro del menú aparecerá.</p></li>
+                <li><strong>Añade la descripción, los ingredientes y la imagen</strong><p>La descripción vende; los ingredientes informan. Sube una foto nítida y espera a que aparezca <em>“Imagen subida”</em>.</p></li>
+                <li><strong>Marca “Disponible” y guarda</strong><p>Si no está disponible, no se mostrará en la web. Al guardar, la lista se actualiza sola.</p></li>
+              </ol>
+
+              <h3>Qué significa cada campo</h3>
+              <div class="manual-table-wrap">
+                <table class="manual-table">
+                  <thead>
+                    <tr><th>Campo</th><th>Qué escribir</th><th>Consejo</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><strong>Nombre</strong></td><td>El nombre que verá el cliente.</td><td>Corto, claro y apetecible.</td></tr>
+                    <tr><td><strong>Precio</strong></td><td>Importe en euros.</td><td>Debe ser mayor que 0 para mostrarse.</td></tr>
+                    <tr><td><strong>Categoría</strong></td><td>Pizzas, Entrantes, Postres, Bebidas, Promociones u Otros.</td><td>“Promociones” crea el filtro en la web.</td></tr>
+                    <tr><td><strong>Descripción</strong></td><td>Una frase que explique el producto.</td><td>Puedes hablar de sabor o de qué incluye.</td></tr>
+                    <tr><td><strong>Ingredientes</strong></td><td>Los ingredientes principales.</td><td>Sepáralos con comas para que se lean bien.</td></tr>
+                    <tr><td><strong>Imagen</strong></td><td>Foto del producto.</td><td>Mejor horizontal, bien iluminada y sin texto.</td></tr>
+                    <tr><td><strong>Disponible</strong></td><td>Marca si se puede pedir ahora.</td><td>Desmárcalo si se ha agotado.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="manual-callout">
+                <strong>Promociones, paso a paso</strong>
+                Para que una oferta aparezca en el filtro <strong>Promociones</strong> de la web: crea el producto, elige la categoría <strong>Promociones</strong>, ponle un precio mayor que 0, marca <strong>Disponible</strong> y guarda. El filtro aparecerá automáticamente en el menú público cuando exista al menos una promoción.
+              </div>
+
+              <div class="manual-mini-grid">
+                <div class="manual-mini">
+                  <h4>Editar una ficha</h4>
+                  <p>Pulsa <strong>Editar</strong> en la tarjeta del producto, cambia lo que necesites y guarda. El ID no cambia.</p>
+                </div>
+                <div class="manual-mini">
+                  <h4>Eliminar una ficha</h4>
+                  <p>Pulsa <strong>Borrar</strong> y confirma. Esta acción no se puede deshacer; si solo es temporal, desmarca “Disponible”.</p>
+                </div>
+              </div>
+
+              <h3>Antes de guardar, comprueba</h3>
+              <ul class="manual-check">
+                <li>El nombre se entiende a la primera.</li>
+                <li>El precio es correcto y mayor que 0.</li>
+                <li>La categoría es la que quieres que vea el cliente.</li>
+                <li>La imagen se ha subido y se ve en la vista previa.</li>
+                <li>“Disponible en la Web” está marcado.</li>
+              </ul>
+            </div>
+            <aside class="manual-aside">
+              <p class="manual-kicker">Una ficha que vende</p>
+              <h3>Los cuatro detalles</h3>
+              <ul class="manual-check">
+                <li><strong>Foto:</strong> que se vea la pizza, no solo el plato.</li>
+                <li><strong>Nombre:</strong> que se pueda leer en el móvil.</li>
+                <li><strong>Ingredientes:</strong> los justos, separados por comas.</li>
+                <li><strong>Precio:</strong> claro, sin letra pequeña.</li>
+              </ul>
+              <p>El ID del producto se genera automáticamente con formato <strong>P-######</strong>. No tienes que escribirlo.</p>
+              <div class="manual-quote">“Una buena ficha anticipa lo que se siente al abrir la caja.”</div>
+              <p><a href="#manual-indice">↑ Volver al índice</a></p>
+            </aside>
+          </div>
+          <p class="manual-back"><a href="#manual-indice">↑ Volver al índice</a></p>
+        </section>
+
+        <section class="manual-chapter" id="manual-pedidos">
+          <div class="manual-chapter-head">
+            <span class="manual-chapter-num">03</span>
+            <div>
+              <p class="manual-kicker">El día a día</p>
+              <h2>Pedidos</h2>
+            </div>
+          </div>
+          <p class="manual-lead">Aquí llegan los pedidos de la web. La clave es mantener el estado actualizado para que cocina, reparto y cliente estén siempre en la misma página.</p>
+          <div class="manual-grid">
+            <div>
+              <h3>El recorrido de un pedido</h3>
+              <div class="manual-flow">
+                <span>Pendiente</span><i>→</i><span>Pagado</span><i>→</i><span>En preparación</span><i>→</i><span>Listo</span><i>→</i><span>En reparto</span><i>→</i><span>Entregado</span>
+              </div>
+              <p style="font-size:.84rem;color:#5a4b43;">Si algo se cancela, cambia el estado a <strong>Cancelado</strong>. Así queda claro para todo el equipo.</p>
+
+              <h3>Qué ves en la tabla</h3>
+              <div class="manual-table-wrap">
+                <table class="manual-table">
+                  <thead><tr><th>Columna</th><th>Qué muestra</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Ticket</strong></td><td>El código único del pedido.</td></tr>
+                    <tr><td><strong>Cliente</strong></td><td>Nombre y teléfono de contacto.</td></tr>
+                    <tr><td><strong>Detalle</strong></td><td>Productos y notas del pedido.</td></tr>
+                    <tr><td><strong>Total</strong></td><td>Importe final.</td></tr>
+                    <tr><td><strong>Estado</strong></td><td>Situación actual del pedido.</td></tr>
+                    <tr><td><strong>Acciones</strong></td><td>Cambiar estado, ver ticket, ver detalle o borrar.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h3>Gestionar pedidos</h3>
+              <ol class="manual-steps">
+                <li><strong>Entra en “Pedidos”</strong><p>La lista se carga ordenada de más reciente a más antiguo.</p></li>
+                <li><strong>Elige cuántos ver</strong><p>Puedes mostrar 10, 25, 50 o todos. Usa las flechas para cambiar de página.</p></li>
+                <li><strong>Actualiza cuando haga falta</strong><p>El panel se refresca solo cada 15 segundos. También puedes pulsar <strong>🔄 Actualizar</strong>.</p></li>
+                <li><strong>Cambia el estado</strong><p>Usa el desplegable de la fila. El cambio se guarda al instante.</p></li>
+                <li><strong>Imprime o revisa el ticket</strong><p><strong>🖨️ Ticket</strong> abre la vista de impresión; <strong>👁️ Ver detalle</strong> muestra el resumen del pedido.</p></li>
+              </ol>
+
+              <div class="manual-callout manual-callout--alert">
+                <strong>Antes de marcar “Entregado”</strong>
+                Comprueba el nombre, la dirección y el teléfono. Si falta algún dato, contacta con el cliente antes de cerrar el pedido.
+              </div>
+            </div>
+            <aside class="manual-aside">
+              <p class="manual-kicker">Ritmo de cocina</p>
+              <h3>15 segundos</h3>
+              <p>La lista de pedidos se actualiza automáticamente cada 15 segundos. Si estás en otra sección, al volver a <strong>Pedidos</strong> se recarga.</p>
+              <p>Usa <strong>Mostrar 25</strong> o <strong>Mostrar 50</strong> en horas punta para ver más pedidos de un vistazo.</p>
+              <div class="manual-callout manual-callout--plain">
+                <strong>Truco</strong>
+                El estado <strong>Pagado</strong> no significa entregado. Es solo el punto de control del pago.
+              </div>
+              <p><a href="#manual-indice">↑ Volver al índice</a></p>
+            </aside>
+          </div>
+          <p class="manual-back"><a href="#manual-indice">↑ Volver al índice</a></p>
+        </section>
+
+        <section class="manual-chapter" id="manual-contenido">
+          <div class="manual-chapter-head">
+            <span class="manual-chapter-num">04</span>
+            <div>
+              <p class="manual-kicker">La imagen y la voz</p>
+              <h2>Slider y reseñas</h2>
+            </div>
+          </div>
+          <p class="manual-lead">El slider es la primera impresión; las reseñas son la confianza. Dos herramientas pequeñas con mucho impacto.</p>
+          <div class="manual-grid">
+            <div>
+              <h3>Slider de portada</h3>
+              <ol class="manual-steps">
+                <li><strong>Entra en “Slider”</strong><p>Verás las imágenes activas de la portada.</p></li>
+                <li><strong>Pulsa “+ Nueva Imagen”</strong><p>Añade un título y un subtítulo si quieres dar contexto.</p></li>
+                <li><strong>Sube la foto</strong><p>Espera a que se muestre la vista previa y pulsa Guardar. La nueva imagen se coloca al final.</p></li>
+                <li><strong>Para quitarla</strong><p>Pulsa <strong>Borrar</strong> y confirma. La portada se actualiza sola.</p></li>
+              </ol>
+
+              <h3>Reseñas de clientes</h3>
+              <p>Las reseñas nuevas llegan como <strong>Pendientes</strong>. Tú decides si se publican en el pie de la web.</p>
+              <div class="manual-table-wrap">
+                <table class="manual-table">
+                  <thead><tr><th>Estado</th><th>Qué significa</th><th>Acción</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Pendiente</strong></td><td>Aún no se ve en la web.</td><td>✅ Aprobar o 🗑️ Eliminar.</td></tr>
+                    <tr><td><strong>Publicada</strong></td><td>Se muestra en el footer público.</td><td>🚫 Ocultar o 🗑️ Eliminar.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="manual-callout">
+                <strong>Modera con cariño</strong>
+                Publica las reseñas honestas, incluso las que no son perfectas: dan confianza. Oculta solo el spam o los comentarios irrespetuosos.
+              </div>
+            </div>
+            <aside class="manual-aside">
+              <p class="manual-kicker">Primera impresión</p>
+              <h3>La foto que abre el apetito</h3>
+              <p>Usa imágenes horizontales, bien iluminadas y con la pizza como protagonista. Evita fotos oscuras o con mucho texto encima.</p>
+              <p>Un slider con 3 o 4 imágenes bien elegidas funciona mejor que uno con 10 fotos repetidas.</p>
+              <div class="manual-quote">“La primera pantalla ya está vendiendo.”</div>
+              <p><a href="#manual-indice">↑ Volver al índice</a></p>
+            </aside>
+          </div>
+          <p class="manual-back"><a href="#manual-indice">↑ Volver al índice</a></p>
+        </section>
+
+        <section class="manual-chapter" id="manual-configuracion">
+          <div class="manual-chapter-head">
+            <span class="manual-chapter-num">05</span>
+            <div>
+              <p class="manual-kicker">Los cimientos</p>
+              <h2>Configuración <span class="manual-badge-super">Solo super admin</span></h2>
+            </div>
+          </div>
+          <p class="manual-lead">Aquí se define la identidad de la web, los datos de contacto, el pago y el mantenimiento. Son cambios con impacto: revísalos dos veces antes de guardar.</p>
+          <div class="manual-grid">
+            <div>
+              <h3>Qué puedes configurar</h3>
+              <div class="manual-mini-grid">
+                <div class="manual-mini"><h4>Datos del negocio</h4><p>Nombre público, razón social, CIF y datos del ticket.</p></div>
+                <div class="manual-mini"><h4>Promoción del día</h4><p>El texto que aparece en el banner amarillo de la web.</p></div>
+                <div class="manual-mini"><h4>Contacto</h4><p>Teléfono, WhatsApp, dirección y horario.</p></div>
+                <div class="manual-mini"><h4>Stripe</h4><p>Activa el pago con tarjeta y configura las claves.</p></div>
+              </div>
+
+              <h3>Guardar la configuración</h3>
+              <ol class="manual-steps">
+                <li><strong>Revisa los campos</strong><p>El nombre y los datos de contacto se usan en la web y en el ticket.</p></li>
+                <li><strong>Activa Stripe si lo necesitas</strong><p>Al marcar la casilla se muestran las claves y la URL de pago.</p></li>
+                <li><strong>Pulsa “Guardar Configuración”</strong><p>El cambio se aplica a la web pública al recargar.</p></li>
+              </ol>
+
+              <div class="manual-callout">
+                <strong>Animaciones de Navidad</strong>
+                En esta misma sección tienes el interruptor <strong>🎄 Animaciones de Navidad</strong>. Actívalo en diciembre y desactívalo cuando pase la Navidad. Los visitantes también pueden ocultarlas con el copo ❄️ del encabezado.
+              </div>
+
+              <div class="manual-callout manual-callout--alert">
+                <strong>Mantenimiento: cuidado</strong>
+                <strong>Descargar Backup</strong> guarda una copia de seguridad. <strong>Restaurar</strong> sustituye los datos actuales y <strong>Limpiar BD</strong> borra pedidos, productos y reseñas. No uses estas opciones sin una copia reciente.
+              </div>
+            </div>
+            <aside class="manual-aside">
+              <p class="manual-kicker">Antes de tocar la base</p>
+              <h3>Una copia primero</h3>
+              <p>Si vas a restaurar o limpiar datos, descarga antes un <strong>Backup</strong> y guárdalo fuera del ordenador del panel.</p>
+              <p>Los cambios de configuración no cambian los pedidos ya guardados: solo la información de la web y los tickets nuevos.</p>
+              <div class="manual-quote">“Configurar bien una vez ahorra cien mensajes después.”</div>
+              <p><a href="#manual-indice">↑ Volver al índice</a></p>
+            </aside>
+          </div>
+          <p class="manual-back"><a href="#manual-indice">↑ Volver al índice</a></p>
+        </section>
+
+        <section class="manual-chapter" id="manual-usuarios">
+          <div class="manual-chapter-head">
+            <span class="manual-chapter-num">06</span>
+            <div>
+              <p class="manual-kicker">El equipo</p>
+              <h2>Usuarios y permisos <span class="manual-badge-super">Solo super admin</span></h2>
+            </div>
+          </div>
+          <p class="manual-lead">Cada persona debe tener su propia cuenta. Así los accesos quedan claros y puedes retirarlos cuando alguien deja el equipo.</p>
+          <div class="manual-grid">
+            <div>
+              <h3>Crear un usuario</h3>
+              <ol class="manual-steps">
+                <li><strong>Entra en “Usuarios”</strong><p>Solo el super administrador ve esta opción en el menú.</p></li>
+                <li><strong>Rellena nombre, email y contraseña</strong><p>El email será el usuario de acceso. La contraseña debe ser segura.</p></li>
+                <li><strong>Elige el rol</strong><p>Empleado, Cocina o Administrador. El rol decide qué puede hacer.</p></li>
+                <li><strong>Pulsa “Crear Usuario”</strong><p>La cuenta queda creada y aparece en la tabla de usuarios.</p></li>
+              </ol>
+
+              <h3>Roles disponibles</h3>
+              <div class="manual-table-wrap">
+                <table class="manual-table">
+                  <thead><tr><th>Rol</th><th>Para quién</th><th>Acceso</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Empleado</strong></td><td>Cuentas de equipo que no necesitan administrar el panel.</td><td>Perfil básico.</td></tr>
+                    <tr><td><strong>Cocina</strong></td><td>Pantalla de cocina.</td><td>Monitor de pedidos de cocina.</td></tr>
+                    <tr><td><strong>Admin</strong></td><td>Encargados del día a día.</td><td>Productos, pedidos, slider, reseñas y manual.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h3>Editar, contraseña y baja</h3>
+              <div class="manual-mini-grid">
+                <div class="manual-mini"><h4>Editar</h4><p>Cambia nombre, teléfono o rol desde el botón de edición de la tabla.</p></div>
+                <div class="manual-mini"><h4>Contraseña</h4><p>Usa el botón de llave para asignar una nueva contraseña.</p></div>
+                <div class="manual-mini"><h4>Eliminar</h4><p>Retira el acceso cuando alguien deja el equipo. Confirma antes de borrar.</p></div>
+                <div class="manual-mini"><h4>Buenas prácticas</h4><p>Una cuenta por persona; nada de contraseñas compartidas.</p></div>
+              </div>
+              <div class="manual-callout manual-callout--alert">
+                <strong>El rol se cambia con cuidado</strong>
+                Convertir a alguien en <strong>Admin</strong> le da acceso a productos, pedidos, slider y reseñas. Revisa que sea la persona correcta.
+              </div>
+            </div>
+            <aside class="manual-aside">
+              <p class="manual-kicker">Seguridad</p>
+              <h3>El acceso también se cocina</h3>
+              <p>No uses la misma contraseña para el panel y para el correo. Si una persona sale del equipo, elimina su cuenta el mismo día.</p>
+              <p>El super administrador es el único que puede crear usuarios y cambiar roles.</p>
+              <div class="manual-quote">“Un equipo informado es un equipo que no se pisa.”</div>
+              <p><a href="#manual-indice">↑ Volver al índice</a></p>
+            </aside>
+          </div>
+          <p class="manual-back"><a href="#manual-indice">↑ Volver al índice</a></p>
+        </section>
+
+        <section class="manual-chapter" id="manual-extras">
+          <div class="manual-chapter-head">
+            <span class="manual-chapter-num">07</span>
+            <div>
+              <p class="manual-kicker">Para ir más lejos</p>
+              <h2>Extras y dudas</h2>
+            </div>
+          </div>
+          <p class="manual-lead">La app instalable, la Navidad y las respuestas a las preguntas que más se repiten.</p>
+          <div class="manual-grid">
+            <div>
+              <h3>La app en el móvil</h3>
+              <p>La web se puede instalar como app para abrirla con un toque, sin barra del navegador.</p>
+              <ol class="manual-steps">
+                <li><strong>Android / Chrome</strong><p>Pulsa <strong>Instalar</strong> en el aviso que aparece abajo o en el botón <strong>📲 Instalar app</strong> del pie de página.</p></li>
+                <li><strong>iPhone / iPad</strong><p>Toca <strong>Compartir</strong> y elige <strong>Añadir a pantalla de inicio</strong>. Confirma con <strong>Añadir</strong>.</p></li>
+                <li><strong>Ya instalada</strong><p>Se abre a pantalla completa y aparece junto a tus demás aplicaciones. Si no hay conexión, muestra una pantalla de aviso.</p></li>
+              </ol>
+
+              <h3>Preguntas frecuentes</h3>
+              <div class="manual-faq-grid">
+                <div class="manual-faq"><h3>No veo Configuración ni Usuarios</h3><p>Tu usuario es Admin. Esas dos áreas son exclusivas del super administrador.</p></div>
+                <div class="manual-faq"><h3>No aparece el filtro Promociones</h3><p>Necesitas al menos un producto con categoría <strong>Promociones</strong>, precio mayor que 0 y marcado como disponible.</p></div>
+                <div class="manual-faq"><h3>No puedo guardar un producto</h3><p>Revisa que el nombre, el precio y la categoría estén completos. Si la sesión caducó, vuelve a entrar.</p></div>
+                <div class="manual-faq"><h3>La imagen no se sube</h3><p>Prueba con JPG o PNG y espera a que aparezca “Imagen subida” antes de guardar.</p></div>
+                <div class="manual-faq"><h3>No aparecen pedidos nuevos</h3><p>Pulsa <strong>🔄 Actualizar</strong>. La lista también se refresca sola cada 15 segundos.</p></div>
+                <div class="manual-faq"><h3>Quiero ocultar la Navidad</h3><p>El super admin puede desactivarla en Configuración. Los visitantes pueden ocultarla con el copo ❄️ de la cabecera.</p></div>
+              </div>
+
+              <h3>La lista final</h3>
+              <ul class="manual-check">
+                <li>La carta está actualizada y con fotos.</li>
+                <li>Las promociones tienen su categoría y están disponibles.</li>
+                <li>Los pedidos del día tienen el estado correcto.</li>
+                <li>Las reseñas están moderadas.</li>
+                <li>Hay una copia de seguridad reciente.</li>
+              </ul>
+            </div>
+            <aside class="manual-aside">
+              <p class="manual-kicker">Para terminar</p>
+              <h3>Menos dudas, más pizzas</h3>
+              <p>Este manual está pensado para consultarlo rápido. Si algo no encaja, revisa primero el rol, el estado de disponibilidad y la conexión.</p>
+              <p>Y si el problema es de permisos o de la base de datos, avisa al super administrador con una captura de pantalla.</p>
+              <div class="manual-quote">“El panel no cocina por ti, pero hace que todo lo demás funcione solo.”</div>
+              <p><a href="#manual-indice">↑ Volver al índice</a></p>
+            </aside>
+          </div>
+          <p class="manual-back"><a href="#manual-indice">↑ Volver al índice</a></p>
+        </section>
+
+        <footer class="manual-colophon">
+          <div>
+            <p class="manual-kicker">Fin del manual</p>
+            <h2>Ahora toca cocinar.</h2>
+            <p>Gracias por cuidar cada detalle. Una buena gestión también se nota en la mesa.</p>
+          </div>
+          <div class="manual-colophon-meta">
+            <span>Pizzería Hermanos Rivas</span>
+            <span>Lorca · Murcia</span>
+            <span>Manual de uso · Edición 2026</span>
+          </div>
+        </footer>
       </div>
     </div>
 

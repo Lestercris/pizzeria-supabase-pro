@@ -111,7 +111,7 @@ async function login() {
 function logout() { AuthGuard.logout(); }
 
 function mostrarSeccion(id, event) { 
-  ['productos', 'pedidos', 'slider', 'configuracion', 'usuarios', 'resenas'].forEach(sec => { document.getElementById(`seccion-${sec}`).style.display = sec === id ? 'block' : 'none'; }); 
+  ['productos', 'pedidos', 'slider', 'configuracion', 'usuarios', 'resenas', 'manual'].forEach(sec => { document.getElementById(`seccion-${sec}`).style.display = sec === id ? 'block' : 'none'; }); 
   document.querySelectorAll('.sidebar button').forEach(b => b.classList.remove('active')); 
   if(event) event.target.classList.add('active'); 
   if (intervaloAutoRefresco) clearInterval(intervaloAutoRefresco);
@@ -123,6 +123,13 @@ function mostrarSeccion(id, event) {
   if(id === 'resenas') cargarResenas(); 
   if(id === 'slider') cargarSlides(); 
   if(id === 'usuarios') cargarUsuarios(); 
+  if(id === 'manual') {
+    const panel = document.getElementById('main-panel');
+    if (panel) panel.scrollTop = 0;
+    window.scrollTo(0, 0);
+    const alerta = document.getElementById('alert-box');
+    if (alerta) alerta.style.display = 'none';
+  }
   document.getElementById('sidebar').classList.remove('open');
 }
 
