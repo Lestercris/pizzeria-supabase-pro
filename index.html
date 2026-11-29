@@ -52,7 +52,25 @@
     .catalogo { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
     .producto { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.08); transition: transform 0.2s, box-shadow 0.2s; display: flex; flex-direction: column; }
     .producto:hover { transform: translateY(-4px); box-shadow: 0 6px 20px rgba(0,0,0,0.15); }
-    .producto img { width: 100%; height: 160px; object-fit: cover; background: #eee; }
+    /* Imagen del producto: se muestra completa, sin recortes, con un relleno difuminado */
+    .producto-media { --prod-fit: contain; position: relative; width: 100%; aspect-ratio: 3 / 2; background: #f2eae1; overflow: hidden; }
+    .prod-track { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+    .prod-track::-webkit-scrollbar { display: none; }
+    .prod-slide { position: relative; flex: 0 0 100%; height: 100%; scroll-snap-align: start; display: flex; align-items: center; justify-content: center; cursor: zoom-in; -webkit-tap-highlight-color: transparent; }
+    .prod-slide:focus-visible { outline: 3px solid #c0392b; outline-offset: -3px; }
+    .prod-bg { position: absolute; inset: -12%; width: 124%; height: 124%; object-fit: cover; filter: blur(18px) saturate(1.25); opacity: 0.45; transform: scale(1.04); pointer-events: none; }
+    .prod-img { position: relative; z-index: 1; display: block; width: 100%; height: 100%; object-fit: var(--prod-fit, contain); padding: 10px; transition: transform 0.35s ease; }
+    .prod-zoom-hint { position: absolute; z-index: 2; right: 10px; bottom: 10px; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; background: rgba(0,0,0,0.55); box-shadow: 0 2px 8px rgba(0,0,0,0.25); opacity: 0.85; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; }
+    .prod-count { position: absolute; z-index: 2; left: 10px; top: 10px; padding: 3px 9px; border-radius: 999px; background: rgba(0,0,0,0.55); color: #fff; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.2px; pointer-events: none; }
+    @media (hover: hover) {
+      .prod-slide:hover .prod-img { transform: scale(1.05); }
+      .prod-slide:hover .prod-bg { opacity: 0.55; }
+      .prod-slide:hover .prod-zoom-hint { opacity: 1; transform: scale(1.08); }
+    }
+    @media (max-width: 700px) {
+      .producto-media { aspect-ratio: 4 / 3; }
+      .prod-img { padding: 8px; }
+    }
     .producto-body { padding: 15px; flex: 1; display: flex; flex-direction: column; }
     .producto h3 { font-size: 1.15rem; color: #c0392b; margin-bottom: 6px; }
     .producto .desc { font-size: 0.85rem; color: #666; margin-bottom: 8px; flex: 1; }
@@ -60,6 +78,39 @@
     .producto .precio { font-size: 1.25rem; font-weight: bold; color: #27ae60; margin-bottom: 10px; }
     .producto button { background: #c0392b; color: white; border: none; padding: 10px; border-radius: 8px; cursor: pointer; font-size: 0.95rem; font-weight: 600; transition: background 0.2s; }
     .producto button:hover { background: #a93226; }
+
+    /* Vista previa de imágenes (lightbox) */
+    body.lb-abierto { overflow: hidden; }
+    .lightbox { position: fixed; inset: 0; z-index: 3000; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(24, 10, 8, 0.86); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); opacity: 0; visibility: hidden; transition: opacity 0.22s ease, visibility 0.22s ease; }
+    .lightbox.abierto { opacity: 1; visibility: visible; }
+    .lb-panel { position: relative; display: flex; align-items: center; justify-content: center; width: min(94vw, 980px); max-height: 88vh; transform: scale(0.96); transition: transform 0.22s ease; }
+    .lightbox.abierto .lb-panel { transform: scale(1); }
+    .lb-figure { position: relative; display: flex; max-width: 100%; max-height: 84vh; margin: 0; }
+    .lb-img { display: block; max-width: 100%; max-height: 84vh; width: auto; height: auto; border-radius: 14px; box-shadow: 0 24px 70px rgba(0,0,0,0.55); background: #1b1b1b; }
+    .lb-cap { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 34px 18px 14px; border-radius: 0 0 14px 14px; background: linear-gradient(to top, rgba(0,0,0,0.75), rgba(0,0,0,0)); color: #fff; font-size: 0.95rem; pointer-events: none; }
+    .lb-cap strong { font-weight: 700; letter-spacing: 0.2px; text-shadow: 0 1px 4px rgba(0,0,0,0.6); }
+    .lb-cap span { font-size: 0.82rem; opacity: 0.9; white-space: nowrap; }
+    .lb-close { position: fixed; top: 18px; right: 18px; z-index: 3; width: 46px; height: 46px; border: 0; border-radius: 50%; background: rgba(255,255,255,0.92); color: #7a1f14; font-size: 28px; line-height: 1; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,0.35); transition: background 0.2s, transform 0.15s; }
+    .lb-close:hover { background: #fff; transform: scale(1.06); }
+    .lb-nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 3; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255,255,255,0.9); color: #c0392b; font-size: 28px; line-height: 1; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 3px 12px rgba(0,0,0,0.3); transition: background 0.2s, transform 0.15s; }
+    .lb-nav:hover { background: #fff; transform: translateY(-50%) scale(1.06); }
+    .lb-nav.prev { left: -58px; }
+    .lb-nav.next { right: -58px; }
+    .lb-nav[hidden] { display: none; }
+    @media (max-width: 1100px) {
+      .lb-nav.prev { left: 4px; }
+      .lb-nav.next { right: 4px; }
+    }
+    @media (max-width: 700px) {
+      .lightbox { padding: 12px; }
+      .lb-panel { width: 100%; max-height: 90vh; }
+      .lb-figure { max-height: 82vh; }
+      .lb-img { max-height: 82vh; max-width: 100%; border-radius: 10px; }
+      .lb-close { top: 10px; right: 10px; width: 42px; height: 42px; font-size: 25px; }
+      .lb-nav { display: none; }
+      .lb-cap { padding: 28px 12px 12px; border-radius: 0 0 10px 10px; font-size: 0.88rem; }
+      .lb-cap span { font-size: 0.76rem; }
+    }
 
     /* Paginación */
     .paginacion { display: flex; justify-content: center; align-items: center; gap: 15px; margin-top: 30px; margin-bottom: 20px; }
@@ -222,6 +273,19 @@
     </svg>
   </a>
 
+  <!-- Vista previa de imágenes -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Vista previa de la imagen" aria-hidden="true">
+    <button class="lb-close" type="button" onclick="cerrarPreview()" aria-label="Cerrar vista previa">×</button>
+    <div class="lb-panel" id="lbPanel">
+      <button class="lb-nav prev" id="lbPrev" type="button" onclick="moverPreview(-1)" aria-label="Imagen anterior" hidden>‹</button>
+      <figure class="lb-figure">
+        <img class="lb-img" id="lbImg" alt="">
+        <figcaption class="lb-cap"><strong id="lbNombre"></strong><span id="lbContador"></span></figcaption>
+      </figure>
+      <button class="lb-nav next" id="lbNext" type="button" onclick="moverPreview(1)" aria-label="Imagen siguiente" hidden>›</button>
+    </div>
+  </div>
+
   <script>
     // === CONFIGURACIÓN SUPABASE ===
     const SUPABASE_URL = 'https://afarkzyxssgcpmnquqdp.supabase.co';
@@ -256,6 +320,151 @@
     }
 
     function imagenesDe(p) { const raw = p.ImagenURL || p.Imagen || ''; return String(raw).split(',').map(function (u) { return u.trim(); }).filter(function (u) { return u !== ''; }); }
+
+    // === Vista previa (lightbox) de las imágenes del catálogo ===
+    let lbProducto = null, lbFotos = [], lbIdx = 0, lbTrigger = null, lbTouchX = null, lbTouchY = null;
+
+    function abrirPreview(pid, idx) {
+      const p = productos.find(function (x) { return String(x.ID) === String(pid); });
+      if (!p) return;
+      lbProducto = p;
+      lbFotos = imagenesDe(p);
+      if (!lbFotos.length) lbFotos = [IMG_PLACEHOLDER];
+      lbIdx = Math.max(0, Math.min(parseInt(idx, 10) || 0, lbFotos.length - 1));
+      lbTrigger = document.activeElement;
+      const lb = document.getElementById('lightbox');
+      lb.classList.add('abierto');
+      lb.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('lb-abierto');
+      actualizarPreview();
+      const btnCerrar = lb.querySelector('.lb-close');
+      if (btnCerrar) { try { btnCerrar.focus({ preventScroll: true }); } catch (e) { btnCerrar.focus(); } }
+    }
+
+    function actualizarPreview() {
+      const img = document.getElementById('lbImg');
+      if (!img || !lbProducto) return;
+      img.style.width = '';
+      img.style.height = '';
+      img.onload = ajustarTamanoPreview;
+      img.onerror = function () { this.onerror = null; this.src = IMG_PLACEHOLDER; };
+      img.src = lbFotos[lbIdx];
+      img.alt = lbProducto.Nombre || 'Imagen del producto';
+      document.getElementById('lbNombre').textContent = lbProducto.Nombre || '';
+      document.getElementById('lbContador').textContent = lbFotos.length > 1 ? (lbIdx + 1) + ' / ' + lbFotos.length : '';
+      const multi = lbFotos.length > 1;
+      document.getElementById('lbPrev').hidden = !multi;
+      document.getElementById('lbNext').hidden = !multi;
+      if (img.complete && img.naturalWidth) ajustarTamanoPreview();
+    }
+
+    function ajustarTamanoPreview() {
+      const img = document.getElementById('lbImg');
+      const lb = document.getElementById('lightbox');
+      if (!img || !lb || !lb.classList.contains('abierto')) return;
+      const nw = img.naturalWidth, nh = img.naturalHeight;
+      if (!nw || !nh) return;
+      const maxW = Math.min(window.innerWidth * 0.94, 980);
+      const maxH = window.innerHeight * 0.84;
+      let w = maxW, h = w * nh / nw;
+      if (h > maxH) { h = maxH; w = h * nw / nh; }
+      img.style.width = Math.max(1, Math.round(w)) + 'px';
+      img.style.height = Math.max(1, Math.round(h)) + 'px';
+    }
+
+    function moverPreview(dir) {
+      if (lbFotos.length < 2) return;
+      lbIdx = (lbIdx + dir + lbFotos.length) % lbFotos.length;
+      actualizarPreview();
+    }
+
+    function cerrarPreview() {
+      const lb = document.getElementById('lightbox');
+      if (!lb || !lb.classList.contains('abierto')) return;
+      lb.classList.remove('abierto');
+      document.body.classList.remove('lb-abierto');
+      if (lbTrigger && typeof lbTrigger.focus === 'function') {
+        try { lbTrigger.focus({ preventScroll: true }); } catch (e) { lbTrigger.focus(); }
+      }
+      lb.setAttribute('aria-hidden', 'true');
+      lbTrigger = null;
+    }
+
+    function prepararPreview() {
+      const lb = document.getElementById('lightbox');
+      const catalogo = document.getElementById('catalogo');
+      if (!lb || !catalogo) return;
+      let tap = null;
+
+      catalogo.addEventListener('pointerdown', function (e) {
+        const slide = e.target.closest('.prod-slide');
+        tap = slide ? { slide: slide, x: e.clientX, y: e.clientY } : null;
+      });
+
+      catalogo.addEventListener('touchstart', function (e) {
+        if (e.touches.length !== 1) { tap = null; return; }
+        const slide = e.target.closest('.prod-slide');
+        tap = slide ? { slide: slide, x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+      }, { passive: true });
+
+      catalogo.addEventListener('click', function (e) {
+        const slide = e.target.closest('.prod-slide');
+        if (!slide) { tap = null; return; }
+        const info = tap;
+        tap = null;
+        if (info) {
+          if (info.slide !== slide) return;
+          if (Math.abs(e.clientX - info.x) > 12 || Math.abs(e.clientY - info.y) > 12) return;
+        } else if (e.detail > 0) {
+          return;
+        }
+        abrirPreview(slide.dataset.pid, slide.dataset.idx);
+      });
+
+      catalogo.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+        const slide = e.target.closest('.prod-slide');
+        if (!slide) return;
+        e.preventDefault();
+        abrirPreview(slide.dataset.pid, slide.dataset.idx);
+      });
+
+      lb.addEventListener('click', function (e) {
+        if (e.target === lb || e.target.id === 'lbPanel') cerrarPreview();
+      });
+
+      lb.addEventListener('touchstart', function (e) {
+        if (!lb.classList.contains('abierto') || e.touches.length !== 1) { lbTouchX = lbTouchY = null; return; }
+        lbTouchX = e.touches[0].clientX;
+        lbTouchY = e.touches[0].clientY;
+      }, { passive: true });
+
+      lb.addEventListener('touchend', function (e) {
+        if (lbTouchX === null) return;
+        const dx = e.changedTouches[0].clientX - lbTouchX;
+        const dy = e.changedTouches[0].clientY - lbTouchY;
+        lbTouchX = lbTouchY = null;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) moverPreview(dx < 0 ? 1 : -1);
+      }, { passive: true });
+
+      document.addEventListener('keydown', function (e) {
+        if (!lb.classList.contains('abierto')) return;
+        if (e.key === 'Escape') { e.preventDefault(); cerrarPreview(); return; }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); moverPreview(-1); return; }
+        if (e.key === 'ArrowRight') { e.preventDefault(); moverPreview(1); return; }
+        if (e.key === 'Tab') {
+          const focusables = Array.prototype.slice.call(lb.querySelectorAll('button:not([hidden])'));
+          if (focusables.length < 2) return;
+          const primero = focusables[0], ultimo = focusables[focusables.length - 1];
+          if (e.shiftKey && document.activeElement === primero) { e.preventDefault(); ultimo.focus(); }
+          else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primero.focus(); }
+        }
+      });
+
+      window.addEventListener('resize', function () {
+        if (lb.classList.contains('abierto')) ajustarTamanoPreview();
+      });
+    }
 
      async function cargarProductos() {
       try {
@@ -443,16 +652,21 @@
       }
 
       cont.innerHTML = productosPagina.map(function (p) {
-        const urls = imagenesDe(p), placeholder = IMG_PLACEHOLDER;
-        let imagenes;
-        if (urls.length > 1) {
-          imagenes = '<div style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:5px;padding-bottom:5px;scrollbar-width:none;">' + urls.map(function (url) {
-            return '<img src="' + esc(url) + '" loading="lazy" style="min-width:100%;height:160px;object-fit:cover;scroll-snap-align:start;border-radius:8px;" onerror="this.onerror=null;this.src=\'' + placeholder + '\'">';
-          }).join('') + '</div>';
-        } else {
-          const img = urls[0] || placeholder;
-          imagenes = '<img src="' + esc(img) + '" loading="lazy" style="width:100%;height:160px;object-fit:cover;" onerror="this.onerror=null;this.src=\'' + placeholder + '\'">';
-        }
+        const urls = imagenesDe(p);
+        const nombre = esc(p.Nombre || 'Producto');
+        const pid = esc(p.ID);
+        const fotos = urls.length ? urls : [IMG_PLACEHOLDER];
+        const slides = fotos.map(function (url, i) {
+          const src = esc(url);
+          return '<div class="prod-slide" role="button" tabindex="0" data-pid="' + pid + '" data-idx="' + i + '" aria-label="Ampliar imagen de ' + nombre + '" title="Haz clic para ampliar">' +
+            '<img class="prod-bg" src="' + src + '" alt="" aria-hidden="true" loading="lazy" onerror="this.onerror=null;this.src=\'' + IMG_PLACEHOLDER + '\'">' +
+            '<img class="prod-img" src="' + src + '" alt="' + nombre + '" loading="lazy" onerror="this.onerror=null;this.src=\'' + IMG_PLACEHOLDER + '\'">' +
+            '<span class="prod-zoom-hint" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path><path d="M11 8.5v5M8.5 11h5"></path></svg></span>' +
+            '</div>';
+        }).join('');
+        const imagenes = '<div class="producto-media">' +
+          (fotos.length > 1 ? '<span class="prod-count">' + fotos.length + ' fotos</span>' : '') +
+          '<div class="prod-track">' + slides + '</div></div>';
         return '<article class="producto">' + imagenes + '<div class="producto-body"><h3>' + esc(p.Nombre) + '</h3><p class="desc">' + esc(p.Descripcion) + '</p><p class="ingredientes">' + esc(p.Ingredientes) + '</p><p class="precio">' + moneda(precioNum(p.Precio)) + '</p><button type="button" onclick="agregarAlCarrito(\'' + esc(p.ID) + '\')">Añadir al carrito</button></div></article>';
       }).join('');
 
@@ -718,6 +932,7 @@
     }
         window.addEventListener('DOMContentLoaded', async function () { 
       document.getElementById('year').textContent = new Date().getFullYear();
+      prepararPreview();
       
       try {
         await cargarConfig(); 
