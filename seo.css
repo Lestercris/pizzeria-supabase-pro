@@ -1,0 +1,198 @@
+/* ============================================================
+   Bloque local de la portada · SEO y contenido de proximidad
+   Archivo aislado para no tocar los estilos existentes.
+   ============================================================ */
+
+.local-seo {
+  position: relative;
+  margin-top: 24px;
+  padding: 58px 20px 50px;
+  border-top: 1px solid #f0dfd2;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(241, 196, 15, 0.1), transparent 34%),
+    linear-gradient(180deg, #fffaf4 0%, #fdf3e9 100%);
+  color: #333;
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  scroll-margin-top: 96px;
+}
+
+.local-seo *,
+.local-seo *::before,
+.local-seo *::after { box-sizing: border-box; }
+
+.local-seo-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.72fr);
+  gap: 46px;
+  align-items: start;
+}
+
+.local-seo-kicker {
+  margin: 0 0 10px;
+  color: #9a6f0c;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.local-seo h2 {
+  margin: 0 0 14px;
+  color: #b03427;
+  font-size: clamp(1.65rem, 3.1vw, 2.25rem);
+  line-height: 1.15;
+  letter-spacing: -0.3px;
+}
+
+.local-seo h3 {
+  margin: 0 0 8px;
+  color: #2c3e50;
+  font-size: 1.05rem;
+  line-height: 1.3;
+}
+
+.local-seo p {
+  margin: 0 0 12px;
+  color: #5b5551;
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.local-seo-copy > p { max-width: 68ch; }
+
+.local-seo-points {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 24px 0 0;
+}
+
+.local-seo-point {
+  padding: 14px 14px 13px;
+  border-top: 2px solid #e3b23c;
+  border-radius: 0 0 10px 10px;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.local-seo-point strong {
+  display: block;
+  margin-bottom: 3px;
+  color: #5b1c14;
+  font-size: 0.86rem;
+}
+
+.local-seo-point span {
+  display: block;
+  color: #7b7069;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.local-seo-card {
+  padding: 24px 22px 22px;
+  border: 1px solid #f0ddd0;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 14px 34px rgba(91, 28, 20, 0.09);
+}
+
+.local-seo-card h3 {
+  margin-bottom: 14px;
+  color: #b03427;
+  font-size: 1.18rem;
+}
+
+.local-seo-address {
+  margin-bottom: 10px;
+  color: #4f4039 !important;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.local-seo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 14px;
+}
+
+.local-seo-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  background: #c0392b;
+  color: #fff !important;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none !important;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.local-seo-btn:hover { background: #a93226; transform: translateY(-1px); }
+.local-seo-btn.wa { background: #25a85a; }
+.local-seo-btn.wa:hover { background: #1f8d4b; }
+
+.local-seo-hours {
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid #f1e3d8;
+  color: #7b7069 !important;
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+
+.local-seo-hours strong { color: #4f4039; }
+
+.local-seo-faq {
+  max-width: 1200px;
+  margin: 40px auto 0;
+  padding-top: 30px;
+  border-top: 1px solid #efdfd2;
+}
+
+.local-seo-faq-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.local-seo-faq-item {
+  padding: 16px 17px;
+  border: 1px solid #f0ddd0;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.76);
+}
+
+.local-seo-faq-item h3 {
+  margin-bottom: 4px;
+  color: #5b1c14;
+  font-size: 0.9rem;
+}
+
+.local-seo-faq-item p {
+  margin: 0;
+  color: #6b625c;
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+@media (max-width: 900px) {
+  .local-seo { padding: 42px 16px 40px; margin-top: 18px; }
+  .local-seo-inner { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .local-seo-points { grid-template-columns: minmax(0, 1fr); }
+  .local-seo-point { border-radius: 0 8px 8px 0; border-top: 0; border-left: 2px solid #e3b23c; }
+  .local-seo-card { max-width: 520px; }
+}
+
+@media (max-width: 620px) {
+  .local-seo-faq-grid { grid-template-columns: minmax(0, 1fr); }
+  .local-seo h2 { font-size: 1.65rem; }
+  .local-seo-actions { flex-direction: column; align-items: stretch; }
+  .local-seo-btn { width: 100%; }
+}
