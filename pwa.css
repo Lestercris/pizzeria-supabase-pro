@@ -1,0 +1,341 @@
+/* ============================================================
+   Instalación de la app · Pizzería Hermanos Rivas
+   Estilos aislados para el aviso, el botón del pie y las instrucciones.
+   ============================================================ */
+
+body.pwa-modal-open {
+  overflow: hidden;
+}
+
+#pwa-install {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: #fff;
+  border: 1px solid #f0d9cf;
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(44, 22, 15, 0.22);
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  color: #2c3e50;
+}
+
+#pwa-install[hidden] {
+  display: none;
+}
+
+#pwa-install img {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  flex: 0 0 auto;
+}
+
+.pwa-install-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.pwa-install-text strong {
+  font-size: 0.88rem;
+  color: #2c3e50;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pwa-install-text span {
+  margin-top: 2px;
+  font-size: 0.72rem;
+  color: #7f8c8d;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pwa-install-btn {
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 9px;
+  padding: 9px 13px;
+  background: #c0392b;
+  color: #fff;
+  font: 700 0.78rem/1 'Segoe UI', Tahoma, sans-serif;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.pwa-install-btn:hover {
+  background: #a93226;
+}
+
+.pwa-install-btn:active {
+  transform: scale(0.97);
+}
+
+.pwa-install-btn:focus-visible,
+.pwa-install-close:focus-visible {
+  outline: 2px solid #c0392b;
+  outline-offset: 2px;
+}
+
+.pwa-install-close {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #95a5a6;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pwa-install-close:hover {
+  background: #f5f0ed;
+  color: #555;
+}
+
+.pwa-footer-install {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 6px;
+  margin: 10px auto 0;
+  padding: 7px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  background: transparent;
+  color: #f1c40f;
+  font: 600 0.8rem/1 'Segoe UI', Tahoma, sans-serif;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.pwa-footer-install:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(241, 196, 15, 0.5);
+}
+
+.pwa-footer-install[hidden] {
+  display: none;
+}
+
+.pwa-footer-install:focus-visible {
+  outline: 2px solid #f1c40f;
+  outline-offset: 2px;
+}
+
+/* Instrucciones para iOS / navegadores sin diálogo nativo */
+#pwa-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 3200;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+  background: rgba(20, 8, 6, 0.66);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+#pwa-modal[hidden] {
+  display: none;
+}
+
+.pwa-modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 24px 20px calc(22px + env(safe-area-inset-bottom, 0px));
+  background: #fff;
+  color: #333;
+  border-radius: 22px 22px 0 0;
+  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.28);
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  animation: pwa-subir 0.25s ease;
+}
+
+@keyframes pwa-subir {
+  from { transform: translateY(26px); opacity: 0.4; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.pwa-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: #f5f0ed;
+  color: #7f8c8d;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pwa-modal-close:hover {
+  background: #ece4df;
+  color: #555;
+}
+
+.pwa-modal-close:focus-visible {
+  outline: 2px solid #c0392b;
+  outline-offset: 2px;
+}
+
+.pwa-modal-icon img {
+  display: block;
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+}
+
+.pwa-modal-card h2 {
+  margin: 14px 0 4px;
+  color: #c0392b;
+  font-size: 1.3rem;
+}
+
+.pwa-modal-sub {
+  margin: 0 0 16px;
+  color: #7f8c8d;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.pwa-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.pwa-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.pwa-steps li > span {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #fdecea;
+  color: #c0392b;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.pwa-steps strong {
+  display: block;
+  color: #2c3e50;
+  font-size: 0.9rem;
+}
+
+.pwa-steps small {
+  display: block;
+  margin-top: 2px;
+  color: #7f8c8d;
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.pwa-modal-note {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fff8e6;
+  color: #8a6d1a;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.pwa-modal-action {
+  width: 100%;
+  border: 0;
+  border-radius: 11px;
+  padding: 13px;
+  background: #c0392b;
+  color: #fff;
+  font: 700 0.95rem/1 'Segoe UI', Tahoma, sans-serif;
+  cursor: pointer;
+}
+
+.pwa-modal-action:hover {
+  background: #a93226;
+}
+
+.pwa-modal-action:focus-visible {
+  outline: 2px solid #7a1f14;
+  outline-offset: 2px;
+}
+
+@media (min-width: 701px) {
+  #pwa-install {
+    left: auto;
+    right: 20px;
+    bottom: 20px;
+    width: 360px;
+  }
+
+  #pwa-modal {
+    align-items: center;
+    padding: 20px;
+  }
+
+  .pwa-modal-card {
+    border-radius: 20px;
+    padding: 26px 26px 24px;
+  }
+}
+
+@media (max-width: 380px) {
+  #pwa-install {
+    left: 8px;
+    right: 8px;
+    gap: 8px;
+    padding: 8px 10px;
+  }
+
+  #pwa-install img {
+    width: 34px;
+    height: 34px;
+  }
+
+  .pwa-install-text span {
+    display: none;
+  }
+
+  .pwa-install-btn {
+    padding: 8px 10px;
+    font-size: 0.74rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pwa-modal-card {
+    animation: none;
+  }
+}
