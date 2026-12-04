@@ -67,7 +67,7 @@
       '<input type="hidden" id="respuesta-id">' +
       '<label>Respuesta</label>' +
       '<textarea id="respuesta-texto" rows="7" maxlength="3000"></textarea>' +
-      '<p class="respuesta-aviso">La respuesta se guarda en el panel y se abre tu aplicación de correo. El cliente no recibe nada hasta que pulses <strong>Enviar</strong> allí.</p>' +
+      '<p class="respuesta-aviso">La respuesta se guarda en el panel y se abre tu aplicación de correo. El cliente no recibe nada hasta que pulses <strong>Enviar</strong> allí. Si usas Gmail, cancela el cuadro de Windows y pulsa <strong>Abrir en Gmail</strong> en la ficha del mensaje.</p>' +
       '<div class="modal-acciones">' +
         '<button type="button" class="btn" id="respuesta-cancelar" style="width:auto; background:#95a5a6;">Cancelar</button>' +
         '<button type="button" class="btn btn-success" id="respuesta-guardar" style="width:auto;">Guardar</button>' +
@@ -168,6 +168,10 @@
       const estadoTexto = m.respondido ? 'Respondido' : (m.leido ? 'Leído' : 'Nuevo');
       const email = m.email ? '<a href="mailto:' + esc(m.email) + '">' + esc(m.email) + '</a>' : '';
       const telefono = m.telefono ? ' · ' + esc(m.telefono) : '';
+      const cuerpoGmail = m.respuesta || ('Hola ' + m.nombre + ',\n\n');
+      const gmailUrl = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(m.email || '') +
+        '&su=' + encodeURIComponent('Re: ' + (m.asunto || 'Tu consulta')) +
+        '&body=' + encodeURIComponent(cuerpoGmail);
       const respuesta = m.respuesta
         ? '<div class="mensaje-respuesta"><strong>Respuesta guardada</strong><p>' + esc(m.respuesta) + '</p></div>'
         : '';
@@ -186,6 +190,7 @@
         '<div class="mensaje-acciones">' +
           (!m.leido ? '<button type="button" class="btn-msg-leer" onclick="marcarMensajeLeido(\'' + esc(String(m.id)) + '\')">Marcar leído</button>' : '') +
           '<button type="button" class="btn-msg-responder" onclick="abrirRespuestaMensaje(\'' + esc(String(m.id)) + '\')">Responder</button>' +
+          '<a class="btn-msg-gmail" href="' + esc(gmailUrl) + '" target="_blank" rel="noopener noreferrer">Abrir en Gmail</a>' +
           '<button type="button" class="btn-msg-copiar" onclick="copiarEmailMensaje(\'' + esc(String(m.id)) + '\')">Copiar email</button>' +
           '<button type="button" class="btn-msg-eliminar" onclick="eliminarMensaje(\'' + esc(String(m.id)) + '\')">Eliminar</button>' +
         '</div>' +

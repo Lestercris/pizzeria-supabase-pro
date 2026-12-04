@@ -122,6 +122,16 @@
 
 .btn-msg-leer { background: #e3f2fd; color: #1976d2; }
 .btn-msg-responder { background: #27ae60; color: #fff; }
+.btn-msg-gmail {
+  display: inline-block;
+  padding: 7px 12px;
+  border-radius: 7px;
+  background: #ea4335;
+  color: #fff;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-decoration: none;
+}
 .btn-msg-copiar { background: #eef2f7; color: #34495e; }
 .btn-msg-eliminar { background: #fdecea; color: #c0392b; }
 
