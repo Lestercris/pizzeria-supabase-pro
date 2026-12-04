@@ -25,7 +25,17 @@ function precioNum(valor) { if (typeof valor === 'number') return isFinite(valor
 
 async function fetchSupabase(endpoint, options = {}) {
   const session = AuthGuard.getSession();
-  const token = session && session.token ? session.token : SUPABASE_ANON_KEY;
+  let token;
+
+  if (session && session.token) {
+    token = session.token;
+  } else if (String(endpoint).indexOf('/rest/v1/configuracion') === 0) {
+    // La configuración pública se puede leer sin sesión (p. ej. tarjeta de Navidad).
+    token = SUPABASE_ANON_KEY;
+  } else {
+    throw new Error('Sesión caducada. Vuelve a iniciar sesión.');
+  }
+
   const headers = { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json', 'Prefer': 'return=representation', ...options.headers };
   const res = await fetch(SUPABASE_URL + endpoint, { ...options, headers });
   if (!res.ok) { const err = await res.json().catch(() => ({})); throw new Error(err.message || 'Error'); }
