@@ -51,6 +51,15 @@
   line-height: 1.7;
 }
 
+.contacto-ejemplos {
+  margin: -4px 0 14px !important;
+  color: #9a6f0c !important;
+  font-size: 0.74rem !important;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.5 !important;
+}
+
 .contacto-directo {
   display: flex;
   flex-wrap: wrap;
@@ -129,6 +138,21 @@
 }
 
 .contacto-form textarea { resize: vertical; min-height: 120px; }
+
+.contacto-form input::placeholder,
+.contacto-form textarea::placeholder {
+  color: #b3a399;
+  opacity: 1;
+}
+
+.contacto-hint {
+  display: block;
+  margin-top: 5px;
+  color: #8a7c73;
+  font-size: 0.7rem;
+  font-weight: 400;
+  line-height: 1.45;
+}
 
 .contacto-form input:focus,
 .contacto-form textarea:focus {

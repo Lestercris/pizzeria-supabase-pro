@@ -15,22 +15,23 @@
       '<div class="contacto-inner">' +
         '<div class="contacto-info">' +
           '<p class="contacto-kicker">Contacto</p>' +
-          '<h2 id="contacto-title">¿Tienes una pregunta concreta?</h2>' +
-          '<p>Escríbenos y te contestaremos en privado por correo electrónico. Si lo prefieres, también puedes llamarnos o escribirnos por WhatsApp.</p>' +
+          '<h2 id="contacto-title">¿Un pedido grande o un evento?</h2>' +
+          '<p>Cumpleaños, comidas de empresa, celebraciones o cualquier plan con muchas pizzas: cuéntanos la fecha, el número de personas y lo que necesitas. Te preparamos una propuesta y te contestamos en privado por email.</p>' +
+          '<p class="contacto-ejemplos">Cumpleaños · Empresas · Celebraciones</p>' +
           '<div class="contacto-directo">' +
             '<a href="tel:+34868965965">📞 868 965 965</a>' +
-            '<a class="wa" href="https://wa.me/34601860462?text=Hola%2C%20tengo%20una%20pregunta" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>' +
+            '<a class="wa" href="https://wa.me/34601860462?text=Hola%2C%20quiero%20organizar%20un%20evento" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>' +
           '</div>' +
           '<p class="contacto-privacidad-nota">Usaremos tus datos únicamente para responderte. No los compartiremos con terceros.</p>' +
         '</div>' +
         '<form class="contacto-form" id="form-contacto" novalidate>' +
           '<div class="contacto-grid">' +
-            '<label>Nombre<input id="contacto-nombre" name="nombre" type="text" maxlength="120" autocomplete="name" required></label>' +
-            '<label>Email<input id="contacto-email" name="email" type="email" maxlength="200" autocomplete="email" required></label>' +
-            '<label>Teléfono (opcional)<input id="contacto-telefono" name="telefono" type="tel" maxlength="30" autocomplete="tel"></label>' +
-            '<label>Asunto<input id="contacto-asunto" name="asunto" type="text" maxlength="160" required></label>' +
+            '<label>Nombre<input id="contacto-nombre" name="nombre" type="text" maxlength="120" autocomplete="name" placeholder="Ej.: María López" required></label>' +
+            '<label>Email<input id="contacto-email" name="email" type="email" maxlength="200" autocomplete="email" placeholder="Ej.: maria@email.com" required></label>' +
+            '<label>Teléfono (opcional)<input id="contacto-telefono" name="telefono" type="tel" maxlength="30" autocomplete="tel" inputmode="tel" placeholder="Ej.: 600 123 456"></label>' +
+            '<label>Asunto<input id="contacto-asunto" name="asunto" type="text" maxlength="160" placeholder="Ej.: Cotización para un cumpleaños" required></label>' +
           '</div>' +
-          '<label class="contacto-full">Mensaje<textarea id="contacto-mensaje" name="mensaje" rows="5" maxlength="3000" required></textarea></label>' +
+          '<label class="contacto-full">Mensaje<textarea id="contacto-mensaje" name="mensaje" rows="5" maxlength="3000" aria-describedby="contacto-ayuda" placeholder="Ej.: Hola, quiero organizar un cumpleaños para 25 personas el sábado 20. Necesito 15 pizzas, entrantes y bebidas. ¿Me podéis preparar una propuesta?" required></textarea><span class="contacto-hint" id="contacto-ayuda">Indica fecha, número de personas y productos que necesitas. Así podremos prepararte un presupuesto más ajustado.</span></label>' +
           '<label class="contacto-check"><input type="checkbox" id="contacto-acepto" required> Acepto que me contesten por email y el tratamiento de mis datos para esta consulta.</label>' +
           '<input type="text" id="contacto-web" name="web" class="contacto-honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">' +
           '<button type="submit" class="contacto-btn" id="contacto-btn">Enviar mensaje</button>' +
