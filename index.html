@@ -106,6 +106,10 @@
 
     /* Título de la carta */
     .carta-titulo { font-size: clamp(1.25rem, 2.6vw, 1.5rem); color: #c0392b; margin: 2px 0 12px; letter-spacing: 0.2px; }
+    .carta-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 2px 0 12px; }
+    .carta-head .carta-titulo { margin: 0; }
+    .carta-link { color: #c0392b; font-size: 0.9rem; font-weight: 700; text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 2px; white-space: nowrap; }
+    .carta-link:hover { color: #a93226; }
     .catalogo-noscript { background: #fff; border: 1px solid #eadfd5; border-radius: 12px; padding: 18px; color: #555; }
 
     /* Catálogo */
@@ -207,6 +211,8 @@
     .footer-col p { font-size: 0.95rem; margin-bottom: 10px; display: flex; align-items: flex-start; gap: 8px; }
     .footer-col a { color: #f1c40f; text-decoration: none; }
     .footer-col a:hover { text-decoration: underline; }
+    .footer-bottom a { color: #f1c40f; text-decoration: none; }
+    .footer-bottom a:hover { text-decoration: underline; }
     
     /* Mapa y botón GPS */
     .mapa-container { margin-top: 15px; border-radius: 8px; overflow: hidden; border: 2px solid #34495e; display: none; box-shadow: 0 4px 8px rgba(0,0,0,0.2); }
@@ -280,7 +286,7 @@
           "Mo-Th 18:00-00:00",
           "Fr-Su 18:00-02:00"
         ],
-        "hasMenu": "https://pizzeriahermanosrivas.com/#carta",
+        "hasMenu": "https://pizzeriahermanosrivas.com/menu.html",
         "acceptsReservations": false,
         "paymentAccepted": "Efectivo, Tarjeta",
         "sameAs": [
@@ -370,7 +376,10 @@
   <div class="main-content">
     <div class="container">
       <main>
-        <h2 class="carta-titulo" id="carta">Nuestra carta</h2>
+        <div class="carta-head">
+          <h2 class="carta-titulo" id="carta">Nuestra carta</h2>
+          <a class="carta-link" href="menu.html">Ver menú completo →</a>
+        </div>
         <div id="categorias-container" class="categorias"></div>
         <div id="catalogo" class="catalogo">
           <div class="loader">Cargando el menú...</div>
@@ -488,7 +497,7 @@
       </div>
     </div>
     <div class="footer-bottom">
-      &copy; <span id="year"></span> <span id="footer-nombre">Pizzería Hermanos Rivas</span>. Todos los derechos reservados.
+      &copy; <span id="year"></span> <span id="footer-nombre">Pizzería Hermanos Rivas</span>. Todos los derechos reservados. · <a href="menu.html">Menú completo</a>
     </div>
   </footer>
 

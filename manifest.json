@@ -44,8 +44,8 @@
     {
       "name": "Ver el menú",
       "short_name": "Menú",
-      "description": "Consulta las pizzas, bebidas y entrantes",
-      "url": "./#catalogo",
+      "description": "Consulta la carta completa: pizzas, entrantes, promociones y bebidas",
+      "url": "./menu.html",
       "icons": [
         {
           "src": "icon-192.png",
