@@ -236,6 +236,7 @@
   <link rel="stylesheet" href="navidad.css?v=1">
   <link rel="stylesheet" href="pwa.css?v=1">
   <link rel="stylesheet" href="seo.css?v=1">
+  <link rel="stylesheet" href="contacto.css?v=1">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -459,6 +460,8 @@
     </div>
   </section>
 
+  <div id="contacto-root"></div>
+
   <footer>
     <div class="footer-container">
       <div class="footer-col">
@@ -500,7 +503,7 @@
       </div>
     </div>
     <div class="footer-bottom">
-      &copy; <span id="year"></span> <span id="footer-nombre">Pizzería Hermanos Rivas</span>. Todos los derechos reservados. · <a href="menu.html">Menú completo</a>
+      &copy; <span id="year"></span> <span id="footer-nombre">Pizzería Hermanos Rivas</span>. Todos los derechos reservados. · <a href="menu.html">Menú completo</a> · <a href="#contacto">Contacto</a>
     </div>
   </footer>
 
@@ -1200,10 +1203,15 @@
           const estrellas = '★'.repeat(r.estrellas) + '☆'.repeat(5 - r.estrellas);
           const fechaFormateada = new Date(r.fecha).toLocaleDateString('es-ES');
           
+          const respuesta = r.respuesta
+            ? `<div class="respuesta-local"><strong>Respuesta de Pizzería Hermanos Rivas</strong><p>${esc(r.respuesta)}</p></div>`
+            : '';
+
           return `<div class="resena">
             <div class="estrellas">${estrellas}</div>
             <p>"${esc(r.comentario)}"</p>
             <small style="color: #95a5a6; font-size: 0.75rem;">- ${esc(r.nombre)} (${fechaFormateada})</small>
+            ${respuesta}
           </div>`;
         }).join('');
       } catch (error) { 
@@ -1304,5 +1312,6 @@
   </script>
   <script src="navidad.js?v=1" defer></script>
   <script src="pwa.js?v=1" defer></script>
+  <script src="contacto.js?v=1" defer></script>
 </body>
 </html>

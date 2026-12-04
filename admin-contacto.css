@@ -1,0 +1,185 @@
+/* ============================================================
+   Mensajes de contacto y respuestas a reseñas · Panel admin
+   ============================================================ */
+
+.mensajes-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.mensajes-cabecera h2 { margin: 0 0 4px; color: var(--primary); font-size: 1.35rem; }
+.mensajes-cabecera p { margin: 0; color: #7f8c8d; font-size: 0.85rem; }
+
+.mensaje-card {
+  margin-bottom: 12px;
+  padding: 15px 16px;
+  border: 1px solid #e7e7e7;
+  border-left: 4px solid #f39c12;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.mensaje-card.leido { border-left-color: #3498db; }
+.mensaje-card.respondido { border-left-color: #27ae60; }
+
+.mensaje-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.mensaje-head strong { color: #2c3e50; font-size: 0.95rem; }
+.mensaje-meta { color: #7f8c8d; font-size: 0.74rem; line-height: 1.6; margin-top: 2px; }
+.mensaje-meta a { color: #2980b9; text-decoration: none; }
+.mensaje-meta a:hover { text-decoration: underline; }
+
+.mensaje-estado {
+  display: inline-block;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.mensaje-estado.nuevo { background: #fff3cd; color: #856404; }
+.mensaje-estado.leido { background: #d1ecf1; color: #0c5460; }
+.mensaje-estado.respondido { background: #d4edda; color: #155724; }
+
+.mensaje-asunto {
+  margin: 10px 0 5px;
+  color: #5b1c14;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.mensaje-texto {
+  margin: 0;
+  color: #555;
+  font-size: 0.86rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+
+.mensaje-respuesta,
+.resena-respuesta {
+  margin-top: 11px;
+  padding: 10px 12px;
+  border-left: 3px solid #27ae60;
+  border-radius: 0 7px 7px 0;
+  background: #f4fbf6;
+}
+
+.mensaje-respuesta strong,
+.resena-respuesta strong {
+  display: block;
+  margin-bottom: 3px;
+  color: #1d6b3b;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.mensaje-respuesta p,
+.resena-respuesta p {
+  margin: 0;
+  color: #3d5a4a;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.mensaje-acciones,
+.resena-admin-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.mensaje-acciones button,
+.resena-admin-acciones button {
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+.mensaje-acciones button:hover,
+.resena-admin-acciones button:hover { filter: brightness(0.94); }
+
+.btn-msg-leer { background: #e3f2fd; color: #1976d2; }
+.btn-msg-responder { background: #27ae60; color: #fff; }
+.btn-msg-eliminar { background: #fdecea; color: #c0392b; }
+
+.admin-contacto-vacio {
+  padding: 26px 0;
+  color: #999;
+  font-size: 0.9rem;
+}
+
+/* Tarjetas de reseñas con respuesta */
+.resena-admin-card {
+  padding: 15px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.resena-admin-card:last-child { border-bottom: 0; }
+
+.resena-admin-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.resena-admin-head strong { color: #2c3e50; }
+.resena-admin-head .estrellas { color: #f1c40f; margin-left: 8px; }
+.resena-admin-head small { color: #999; margin-left: 8px; }
+
+.resena-admin-texto {
+  margin: 8px 0 0;
+  color: #555;
+  font-size: 0.88rem;
+  font-style: italic;
+  line-height: 1.55;
+}
+
+.resena-admin-acciones button.btn-resena-responder { background: #3498db; color: #fff; }
+.resena-admin-acciones button.btn-resena-aprobar { background: #27ae60; color: #fff; }
+.resena-admin-acciones button.btn-resena-ocultar { background: #f39c12; color: #fff; }
+.resena-admin-acciones button.btn-resena-eliminar { background: #e74c3c; color: #fff; }
+
+#modal-respuesta-contacto .modal-content { max-width: 560px; }
+#respuesta-texto {
+  width: 100%;
+  min-height: 150px;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+#modal-respuesta-contacto .modal-acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 15px;
+  flex-wrap: wrap;
+}

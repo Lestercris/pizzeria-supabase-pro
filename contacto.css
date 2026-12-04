@@ -1,0 +1,227 @@
+/* ============================================================
+   Formulario de contacto público · Pizzería Hermanos Rivas
+   ============================================================ */
+
+.contacto-home {
+  position: relative;
+  padding: 54px 20px 50px;
+  border-top: 1px solid #f0dfd2;
+  background:
+    radial-gradient(circle at 0% 100%, rgba(192, 57, 43, 0.06), transparent 36%),
+    linear-gradient(180deg, #fdf3e9 0%, #fffaf4 100%);
+  color: #333;
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  scroll-margin-top: 96px;
+}
+
+.contacto-home *,
+.contacto-home *::before,
+.contacto-home *::after { box-sizing: border-box; }
+
+.contacto-inner {
+  max-width: 1080px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  gap: 38px;
+  align-items: start;
+}
+
+.contacto-kicker {
+  margin: 0 0 10px;
+  color: #9a6f0c;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.contacto-info h2 {
+  margin: 0 0 14px;
+  color: #b03427;
+  font-size: clamp(1.65rem, 3.1vw, 2.2rem);
+  line-height: 1.15;
+  letter-spacing: -0.3px;
+}
+
+.contacto-info > p {
+  margin: 0 0 14px;
+  color: #5b5551;
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.contacto-directo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.contacto-directo a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 13px;
+  border-radius: 9px;
+  background: #c0392b;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.contacto-directo a:hover { background: #a93226; transform: translateY(-1px); }
+.contacto-directo a.wa { background: #25a85a; }
+.contacto-directo a.wa:hover { background: #1f8d4b; }
+
+.contacto-privacidad-nota {
+  margin-top: 18px !important;
+  color: #8a7c73 !important;
+  font-size: 0.76rem !important;
+  line-height: 1.55 !important;
+}
+
+.contacto-form {
+  padding: 24px;
+  border: 1px solid #f0ddd0;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 14px 34px rgba(91, 28, 20, 0.09);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.contacto-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.contacto-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: #5b1c14;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.contacto-form label.contacto-full { width: 100%; }
+
+.contacto-form input[type="text"],
+.contacto-form input[type="email"],
+.contacto-form input[type="tel"],
+.contacto-form textarea {
+  width: 100%;
+  border: 1px solid #e5d8cd;
+  border-radius: 9px;
+  padding: 10px 11px;
+  background: #fffdf9;
+  color: #333;
+  font-family: inherit;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  outline: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.contacto-form textarea { resize: vertical; min-height: 120px; }
+
+.contacto-form input:focus,
+.contacto-form textarea:focus {
+  border-color: #c0392b;
+  box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.12);
+}
+
+.contacto-check {
+  flex-direction: row !important;
+  align-items: flex-start;
+  gap: 9px !important;
+  color: #6b625c !important;
+  font-size: 0.76rem !important;
+  font-weight: 400 !important;
+  line-height: 1.5;
+}
+
+.contacto-check input { width: auto; margin-top: 2px; accent-color: #c0392b; }
+
+.contacto-honeypot {
+  position: absolute !important;
+  left: -9999px !important;
+  width: 1px !important;
+  height: 1px !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.contacto-btn {
+  width: 100%;
+  margin-top: 4px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 9px;
+  background: #c0392b;
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.contacto-btn:hover { background: #a93226; }
+.contacto-btn:disabled { background: #b9a79f; cursor: wait; }
+
+.contacto-msg {
+  display: none;
+  margin: 2px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.contacto-msg.ok { display: block; background: #e8f7ee; color: #1d6b3b; }
+.contacto-msg.error { display: block; background: #fdecea; color: #8b241c; }
+
+/* Respuesta pública del local a una reseña */
+.respuesta-local {
+  margin-top: 9px;
+  padding: 9px 11px;
+  border-left: 3px solid #f1c40f;
+  border-radius: 0 7px 7px 0;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.respuesta-local strong {
+  display: block;
+  margin-bottom: 3px;
+  color: #f1c40f;
+  font-size: 0.7rem;
+  letter-spacing: 0.02em;
+}
+
+.respuesta-local p {
+  margin: 0;
+  color: #ecf0f1;
+  font-size: 0.8rem;
+  font-style: normal;
+  line-height: 1.55;
+}
+
+@media (max-width: 900px) {
+  .contacto-home { padding: 42px 16px 40px; }
+  .contacto-inner { grid-template-columns: 1fr; gap: 26px; }
+  .contacto-info { max-width: 620px; }
+}
+
+@media (max-width: 620px) {
+  .contacto-grid { grid-template-columns: 1fr; }
+  .contacto-form { padding: 20px 16px; }
+  .contacto-info h2 { font-size: 1.65rem; }
+  .contacto-directo { flex-direction: column; align-items: stretch; }
+  .contacto-directo a { justify-content: center; }
+}
