@@ -120,6 +120,12 @@
     .producto-media { --prod-fit: contain; position: relative; width: 100%; aspect-ratio: 3 / 2; background: #f2eae1; overflow: hidden; }
     .prod-track { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
     .prod-track::-webkit-scrollbar { display: none; }
+    /* En móvil/táctil no se pasa la foto con el dedo: así el scroll vertical
+       de la página no se bloquea al tocar la imagen. Se abre la galería al tocar. */
+    @media (max-width: 850px), (hover: none) {
+      .prod-track { overflow-x: hidden; scroll-snap-type: none; touch-action: pan-y; }
+      .prod-slide { touch-action: pan-y; }
+    }
     .prod-slide { position: relative; flex: 0 0 100%; height: 100%; scroll-snap-align: start; display: flex; align-items: center; justify-content: center; cursor: zoom-in; -webkit-tap-highlight-color: transparent; }
     .prod-slide:focus-visible { outline: 3px solid #c0392b; outline-offset: -3px; }
     .prod-bg { position: absolute; inset: -12%; width: 124%; height: 124%; object-fit: cover; filter: blur(18px) saturate(1.25); opacity: 0.45; transform: scale(1.04); pointer-events: none; }
