@@ -71,27 +71,40 @@ async function login() {
       ? authData.expires_at * 1000
       : (authData.expires_in ? Date.now() + (authData.expires_in * 1000) : null);
 
-    // Consultamos el perfil con el token recién obtenido: la tabla perfiles
-    // ya no es legible con la clave anónima.
-    const perfilesRes = await fetch(SUPABASE_URL + '/rest/v1/perfiles?email=eq.' + encodeURIComponent(email), {
-      headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + accessToken }
-    });
-    if (!perfilesRes.ok) throw new Error('No se pudo verificar tu perfil. Inténtalo de nuevo.');
-    const perfiles = await perfilesRes.json();
-    let nombreMostrar = email, rolReal = 'empleado';
-    
-    if (perfiles && perfiles.length > 0) { 
-      rolReal = perfiles[0].rol || 'empleado'; 
-      nombreMostrar = perfiles[0].nombre || email; 
+    // Consultamos el perfil con el token recién obtenido. Primero por el id
+    // de Auth y, si no aparece, por email sin distinguir mayúsculas.
+    const authUser = authData.user || {};
+    const headersPerfil = { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + accessToken };
+    let perfiles = [];
+
+    if (authUser.id) {
+      const porId = await fetch(SUPABASE_URL + '/rest/v1/perfiles?id=eq.' + encodeURIComponent(authUser.id), { headers: headersPerfil });
+      if (porId.ok) perfiles = await porId.json();
     }
 
-    const esSesionCaducable = (rolReal !== 'cocina');
-    AuthGuard.saveSession(email, rolReal, accessToken, esSesionCaducable, refreshToken, expiresAt);
-
-    if (rolReal === 'cocina') { 
-      window.location.href = 'cocina.html'; 
-      return; 
+    if (!perfiles.length) {
+      const porEmail = await fetch(SUPABASE_URL + '/rest/v1/perfiles?email=ilike.' + encodeURIComponent(email), { headers: headersPerfil });
+      if (!porEmail.ok) throw new Error('No se pudo verificar tu perfil. Inténtalo de nuevo.');
+      perfiles = await porEmail.json();
     }
+
+    if (!perfiles.length) throw new Error('Tu usuario no tiene perfil asignado. Contacta con el administrador.');
+
+    const rolReal = String(perfiles[0].rol || 'empleado').trim().toLowerCase();
+    const nombreMostrar = perfiles[0].nombre || email;
+
+    if (rolReal !== 'admin' && rolReal !== 'super_admin' && rolReal !== 'cocina') {
+      AuthGuard.clearSession();
+      throw new Error('Tu usuario no tiene permisos para entrar al panel. Rol actual: ' + rolReal + '.');
+    }
+
+    if (rolReal === 'cocina') {
+      AuthGuard.saveSession(email, rolReal, accessToken, false, refreshToken, expiresAt);
+      window.location.href = 'cocina.html';
+      return;
+    }
+
+    AuthGuard.saveSession(email, rolReal, accessToken, true, refreshToken, expiresAt);
     
     document.getElementById('login-screen').style.display = 'none'; 
     document.getElementById('sidebar').classList.remove('hidden-panel'); 
