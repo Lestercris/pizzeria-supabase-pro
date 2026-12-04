@@ -13,6 +13,8 @@
   let intervaloMensajes = null;
   let cargandoMensajes = false;
   let firmaMensajes = '';
+  let clienteRealtime = null;
+  let canalMensajes = null;
 
   /* ---------- Botón lateral ---------- */
   const sidebar = document.getElementById('sidebar');
@@ -40,7 +42,7 @@
         '<div class="mensajes-cabecera">' +
           '<div>' +
             '<h2>Mensajes de contacto</h2>' +
-            '<p>Preguntas recibidas desde el formulario de la web. Se actualiza automáticamente cada 15 segundos. La respuesta se guarda aquí y se abre tu correo; tendrás que pulsar Enviar en tu aplicación.</p>' +
+            '<p>Preguntas recibidas desde el formulario de la web. Se actualiza al instante y, como respaldo, cada 15 segundos. La respuesta se guarda aquí y se abre tu correo; tendrás que pulsar Enviar en tu aplicación.</p>' +
           '</div>' +
           '<button type="button" class="btn" id="btn-refrescar-mensajes" style="width:auto; background:#3498db;">🔄 Actualizar</button>' +
         '</div>' +
@@ -129,10 +131,51 @@
     if (typeof intervaloAutoRefresco !== 'undefined' && intervaloAutoRefresco) clearInterval(intervaloAutoRefresco);
 
     if (intervaloMensajes) clearInterval(intervaloMensajes);
+    detenerRealtimeMensajes();
+    iniciarRealtimeMensajes();
     cargarMensajes(false);
     intervaloMensajes = setInterval(function () {
       if (!document.hidden) cargarMensajes(true);
     }, 15000);
+  }
+
+  function iniciarRealtimeMensajes() {
+    if (canalMensajes) return;
+    if (typeof supabase === 'undefined' || !supabase || typeof supabase.createClient !== 'function') return;
+    if (typeof SUPABASE_URL === 'undefined' || typeof SUPABASE_ANON_KEY === 'undefined') return;
+
+    const sesion = AuthGuard.getSession();
+    if (!sesion || !sesion.token) return;
+
+    try {
+      if (!clienteRealtime) {
+        clienteRealtime = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      }
+      if (clienteRealtime.realtime && typeof clienteRealtime.realtime.setAuth === 'function') {
+        clienteRealtime.realtime.setAuth(sesion.token);
+      }
+
+      canalMensajes = clienteRealtime
+        .channel('admin-mensajes-contacto')
+        .on('postgres_changes', {
+          event: '*',
+          schema: 'public',
+          table: 'mensajes_contacto'
+        }, function () {
+          cargarMensajes(true);
+        })
+        .subscribe();
+    } catch (error) {
+      console.warn('Realtime de mensajes no disponible:', error);
+      canalMensajes = null;
+    }
+  }
+
+  function detenerRealtimeMensajes() {
+    if (canalMensajes && clienteRealtime) {
+      try { clienteRealtime.removeChannel(canalMensajes); } catch (error) { /* sin conexión */ }
+    }
+    canalMensajes = null;
   }
 
   // Al cambiar a otra sección, ocultar la de mensajes y parar su refresco.
@@ -144,6 +187,7 @@
         return;
       }
       if (intervaloMensajes) { clearInterval(intervaloMensajes); intervaloMensajes = null; }
+      detenerRealtimeMensajes();
       const seccionMensajes = document.getElementById('seccion-mensajes');
       if (seccionMensajes) seccionMensajes.style.display = 'none';
       return mostrarOriginal(id, evento);
@@ -153,6 +197,7 @@
   document.addEventListener('visibilitychange', function () {
     const seccionMensajes = document.getElementById('seccion-mensajes');
     if (!document.hidden && seccionMensajes && seccionMensajes.style.display === 'block') {
+      iniciarRealtimeMensajes();
       cargarMensajes(true);
     }
   });
