@@ -122,6 +122,7 @@
 
 .btn-msg-leer { background: #e3f2fd; color: #1976d2; }
 .btn-msg-responder { background: #27ae60; color: #fff; }
+.btn-msg-copiar { background: #eef2f7; color: #34495e; }
 .btn-msg-eliminar { background: #fdecea; color: #c0392b; }
 
 .admin-contacto-vacio {
@@ -175,6 +176,18 @@
   line-height: 1.55;
   resize: vertical;
 }
+
+.respuesta-aviso {
+  margin: 8px 0 0;
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: #fff8e6;
+  color: #7a5a12;
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+
+.respuesta-aviso strong { color: #5b430a; }
 
 #modal-respuesta-contacto .modal-acciones {
   display: flex;

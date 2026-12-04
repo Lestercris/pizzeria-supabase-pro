@@ -37,7 +37,7 @@
         '<div class="mensajes-cabecera">' +
           '<div>' +
             '<h2>Mensajes de contacto</h2>' +
-            '<p>Preguntas recibidas desde el formulario de la web. Responde por email desde aquí.</p>' +
+            '<p>Preguntas recibidas desde el formulario de la web. La respuesta se guarda aquí y se abre tu correo; tendrás que pulsar Enviar en tu aplicación.</p>' +
           '</div>' +
           '<button type="button" class="btn" id="btn-refrescar-mensajes" style="width:auto; background:#3498db;">🔄 Actualizar</button>' +
         '</div>' +
@@ -67,6 +67,7 @@
       '<input type="hidden" id="respuesta-id">' +
       '<label>Respuesta</label>' +
       '<textarea id="respuesta-texto" rows="7" maxlength="3000"></textarea>' +
+      '<p class="respuesta-aviso">La respuesta se guarda en el panel y se abre tu aplicación de correo. El cliente no recibe nada hasta que pulses <strong>Enviar</strong> allí.</p>' +
       '<div class="modal-acciones">' +
         '<button type="button" class="btn" id="respuesta-cancelar" style="width:auto; background:#95a5a6;">Cancelar</button>' +
         '<button type="button" class="btn btn-success" id="respuesta-guardar" style="width:auto;">Guardar</button>' +
@@ -185,6 +186,7 @@
         '<div class="mensaje-acciones">' +
           (!m.leido ? '<button type="button" class="btn-msg-leer" onclick="marcarMensajeLeido(\'' + esc(String(m.id)) + '\')">Marcar leído</button>' : '') +
           '<button type="button" class="btn-msg-responder" onclick="abrirRespuestaMensaje(\'' + esc(String(m.id)) + '\')">Responder</button>' +
+          '<button type="button" class="btn-msg-copiar" onclick="copiarEmailMensaje(\'' + esc(String(m.id)) + '\')">Copiar email</button>' +
           '<button type="button" class="btn-msg-eliminar" onclick="eliminarMensaje(\'' + esc(String(m.id)) + '\')">Eliminar</button>' +
         '</div>' +
       '</article>';
@@ -220,6 +222,21 @@
         mostrarAlerta('Error: ' + error.message, 'error');
       }
     });
+  }
+
+  function copiarEmailMensaje(id) {
+    const mensaje = mensajesGlobal.find(function (m) { return String(m.id) === String(id); });
+    if (!mensaje || !mensaje.email) return;
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(mensaje.email).then(function () {
+        mostrarAlerta('Email copiado: ' + mensaje.email);
+      }).catch(function () {
+        window.prompt('Copia el email del cliente:', mensaje.email);
+      });
+    } else {
+      window.prompt('Copia el email del cliente:', mensaje.email);
+    }
   }
 
   /* ---------- Reseñas con respuesta ---------- */
@@ -294,7 +311,7 @@
         });
 
         cerrarModalRespuesta();
-        mostrarAlerta('Respuesta guardada. Se abrirá tu correo para enviarla.');
+        mostrarAlerta('Respuesta guardada. Se abrió tu correo: pulsa Enviar allí para que le llegue al cliente.');
         cargarMensajes();
 
         if (mensaje && mensaje.email) {
@@ -328,4 +345,5 @@
   window.abrirRespuestaResena = abrirRespuestaResena;
   window.marcarMensajeLeido = marcarMensajeLeido;
   window.eliminarMensaje = eliminarMensaje;
+  window.copiarEmailMensaje = copiarEmailMensaje;
 })();
