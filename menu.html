@@ -169,6 +169,7 @@
           grupos.get(categoria).push({
             nombre: String(p.nombre).trim(),
             precio: p.precio,
+            mostrar_precio: !(p.mostrar_precio === false || p.mostrar_precio === 'false' || p.mostrar_precio === 0 || p.mostrar_precio === '0'),
             detalle: detalleDe(p)
           });
         });
@@ -207,15 +208,17 @@
               hasMenuItem: sec.items.map(function (item) {
                 const plato = {
                   '@type': 'MenuItem',
-                  name: item.nombre,
-                  offers: {
+                  name: item.nombre
+                };
+                if (item.detalle) plato.description = item.detalle;
+                if (item.mostrar_precio) {
+                  plato.offers = {
                     '@type': 'Offer',
                     price: precioNum(item.precio).toFixed(2),
                     priceCurrency: 'EUR',
                     availability: 'https://schema.org/InStock'
-                  }
-                };
-                if (item.detalle) plato.description = item.detalle;
+                  };
+                }
                 return plato;
               })
             };
@@ -243,11 +246,15 @@
           if (sec.categoria === 'Bebidas') clases.push('menu-section--bebidas');
 
           const items = sec.items.map(function (item) {
+            const precioHtml = item.mostrar_precio
+              ? '<span class="item-price">' + formatearPrecio(item.precio) + '</span>'
+              : '<span class="item-price item-price--hidden" title="Precio a consultar en el local">Consultar</span>';
+
             return '<li class="menu-item">' +
               '<div class="item-line">' +
                 '<span class="item-name">' + esc(item.nombre) + '</span>' +
                 '<span class="item-dots" aria-hidden="true"></span>' +
-                '<span class="item-price">' + formatearPrecio(item.precio) + '</span>' +
+                precioHtml +
               '</div>' +
               (item.detalle ? '<p class="item-desc">' + esc(item.detalle) + '</p>' : '') +
             '</li>';
@@ -286,7 +293,7 @@
 
         try {
           const respuesta = await fetch(
-            SUPABASE_URL + '/rest/v1/productos?select=id,nombre,categoria,descripcion,ingredientes,precio,disponible&disponible=eq.true&order=categoria.asc,precio.desc',
+            SUPABASE_URL + '/rest/v1/productos?select=*&disponible=eq.true&order=categoria.asc,precio.desc',
             {
               headers: {
                 'apikey': SUPABASE_ANON_KEY,
