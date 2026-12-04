@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
   <title>Monitor de Cocina - KDS</title>
   
   <!-- Seguridad y Estilos -->
-  <script src="auth.js"></script>
+  <script src="auth.js?v=2"></script>
   <link rel="stylesheet" href="cocina.css">
 </head>
 <body>
@@ -84,7 +85,7 @@
       }
 
       // Si hay sesión, pero no es admin ni cocina, lo bloqueamos
-      if (session.rol !== 'admin' && session.rol !== 'cocina') {
+      if (session.rol !== 'admin' && session.rol !== 'cocina' && session.rol !== 'super_admin') {
           alert('No tienes permisos para el monitor de cocina.');
           window.location.replace('admin.html');
           return;
@@ -114,15 +115,15 @@
     async function cargarCocinerosDesdeBD() {
       const select = document.getElementById('select-cocinero');
       try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/perfiles?select=nombre,rol&rol=eq.cocina&order=nombre.asc`, {
-          headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY }
-        });
+        const res = await AuthGuard.fetchWithAuth(`${SUPABASE_URL}/rest/v1/perfiles?select=nombre,rol&rol=eq.cocina&order=nombre.asc`);
+        if (res.status === 401) { sesionCaducada(); return; }
         if (!res.ok) throw new Error('Error al leer perfiles');
         const perfiles = await res.json();
         let html = '<option value="">-- Selecciona tu nombre --</option>';
-        perfiles.forEach(p => { if (p.nombre && p.nombre.trim() !== '') html += `<option value="${p.nombre}">${p.nombre}</option>`; });
+        perfiles.forEach(p => { const nombre = (p.nombre || '').trim(); if (nombre) html += `<option value="${esc(nombre)}">${esc(nombre)}</option>`; });
         select.innerHTML = html;
       } catch (error) {
+        if (error && error.message === 'SESION_CADUCADA') { sesionCaducada(); return; }
         select.innerHTML = `<option value="">Error de conexión</option>`;
       }
     }
@@ -161,16 +162,8 @@
     async function obtenerPedidos() {
       if (!miNombre) return;
       try {
-        // 🔥 USAMOS EL TOKEN DEL USUARIO LOGUEADO PARA LEER PEDIDOS
-        const session = AuthGuard.getSession();
-        const token = session && session.token ? session.token : SUPABASE_ANON_KEY;
-
-        const response = await fetch(SUPABASE_URL + '/rest/v1/pedidos?select=*&estado=in.(Pagado,Pendiente,En preparación)&order=fecha.asc', {
-          headers: { 
-            'apikey': SUPABASE_ANON_KEY, 
-            'Authorization': 'Bearer ' + token 
-          }
-        });
+        const response = await AuthGuard.fetchWithAuth(SUPABASE_URL + '/rest/v1/pedidos?select=*&estado=in.(Pagado,Pendiente,En preparación)&order=fecha.asc');
+        if (response.status === 401) { sesionCaducada(); return; }
         if (!response.ok) throw new Error('Error de red');
         const pedidos = await response.json();
         document.getElementById('status-dot').style.backgroundColor = '#27ae60';
@@ -178,12 +171,43 @@
         pedidosGlobal = pedidos.filter(p => !p.cocinero || p.cocinero === miNombre);
         renderizarPedidos(pedidosGlobal);
       } catch (error) {
+        if (error && error.message === 'SESION_CADUCADA') { sesionCaducada(); return; }
         document.getElementById('status-dot').style.backgroundColor = '#e74c3c';
         document.getElementById('status-text').textContent = 'Desconectado';
       }
     }
 
     function esc(txt) { return String(txt == null ? '' : txt).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+    // La web guarda el detalle como JSON (["1x Pizza ...", ...]).
+    // Los pedidos antiguos lo guardaban como texto separado por comas.
+    function parsearDetalle(detalle) {
+      if (Array.isArray(detalle)) {
+        return detalle.map(function (item) { return String(item).trim(); }).filter(Boolean);
+      }
+      const texto = String(detalle == null ? '' : detalle).trim();
+      if (!texto) return [];
+
+      if (texto.charAt(0) === '[') {
+        try {
+          const lista = JSON.parse(texto);
+          if (Array.isArray(lista)) {
+            return lista.map(function (item) { return String(item).trim(); }).filter(Boolean);
+          }
+        } catch (e) { /* formato antiguo: seguimos abajo */ }
+      }
+
+      let partes = texto.split(/(?=\d+x\s)/);
+      if (partes.length <= 1) partes = texto.split(/\s*,\s*/);
+      return partes.map(function (item) { return item.replace(/,\s*$/, '').trim(); }).filter(Boolean);
+    }
+
+    function sesionCaducada() {
+      try { AuthGuard.clearSession(); } catch (e) { localStorage.removeItem('pizzeria_session'); }
+      localStorage.removeItem('cocina_nombre');
+      alert('La sesión ha caducado. Vuelve a iniciar sesión.');
+      window.location.replace('admin.html');
+    }
 
     function renderizarPedidos(pedidos) {
       const contenedor = document.getElementById('contenedor-pedidos');
@@ -196,7 +220,7 @@
         const esDeOtro = p.cocinero && p.cocinero !== miNombre;
         let claseBorde = esMio ? 'en-preparacion' : (esDeOtro ? 'ocupado' : '');
         const hora = p.fecha ? new Date(p.fecha).toLocaleTimeString('es-ES', {hour: '2-digit', minute:'2-digit'}) : '--:--';
-        const items = p.detalle ? p.detalle.split(',').map(item => `<li>🔸 ${esc(item.trim())}</li>`).join('') : '';
+        const items = parsearDetalle(p.detalle).map(item => `<li>🔸 ${esc(item)}</li>`).join('');
 
         let botonera = '';
         if (esDeOtro) {
@@ -224,7 +248,7 @@
       const pedido = pedidosGlobal.find(p => p.order_id === orderId);
       if (!pedido) return;
       const hora = pedido.fecha ? new Date(pedido.fecha).toLocaleString('es-ES') : '--:--';
-      const items = pedido.detalle ? pedido.detalle.split(',').map(i => `<p style="margin: 4px 0; font-size: 14px;">${esc(i.trim())}</p>`).join('') : '';
+      const items = parsearDetalle(pedido.detalle).map(i => `<p style="margin: 4px 0; font-size: 14px;">${esc(i)}</p>`).join('');
       const iframe = document.createElement('iframe');
       iframe.style.position = 'absolute'; iframe.style.width = '0px'; iframe.style.height = '0px'; iframe.style.border = 'none';
       document.body.appendChild(iframe);
@@ -241,15 +265,16 @@
       pedidosGlobal = pedidosGlobal.map(p => p.order_id === orderId ? { ...p, estado: 'En preparación', cocinero: miNombre } : p);
       renderizarPedidos(pedidosGlobal);
       try {
-        const session = AuthGuard.getSession();
-        const token = session && session.token ? session.token : SUPABASE_ANON_KEY;
-
-        const response = await fetch(SUPABASE_URL + '/rest/v1/pedidos?order_id=eq.' + encodeURIComponent(orderId), {
-          method: 'PATCH', headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+        const response = await AuthGuard.fetchWithAuth(SUPABASE_URL + '/rest/v1/pedidos?order_id=eq.' + encodeURIComponent(orderId), {
+          method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
           body: JSON.stringify({ estado: 'En preparación', cocinero: miNombre })
         });
+        if (response.status === 401) { sesionCaducada(); return; }
         if (!response.ok) throw new Error('Error al actualizar');
-      } catch (error) { alert('Error al tomar el pedido. Revisa tu conexión.'); obtenerPedidos(); }
+      } catch (error) {
+        if (error && error.message === 'SESION_CADUCADA') { sesionCaducada(); return; }
+        alert('Error al tomar el pedido. Revisa tu conexión.'); obtenerPedidos();
+      }
     }
 
     async function cambiarEstado(orderId, nuevoEstado, event) {
@@ -257,15 +282,16 @@
       pedidosGlobal = pedidosGlobal.filter(p => p.order_id !== orderId);
       renderizarPedidos(pedidosGlobal);
       try {
-        const session = AuthGuard.getSession();
-        const token = session && session.token ? session.token : SUPABASE_ANON_KEY;
-
-        const response = await fetch(SUPABASE_URL + '/rest/v1/pedidos?order_id=eq.' + encodeURIComponent(orderId), {
-          method: 'PATCH', headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+        const response = await AuthGuard.fetchWithAuth(SUPABASE_URL + '/rest/v1/pedidos?order_id=eq.' + encodeURIComponent(orderId), {
+          method: 'PATCH', headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
           body: JSON.stringify({ estado: nuevoEstado })
         });
+        if (response.status === 401) { sesionCaducada(); return; }
         if (!response.ok) throw new Error('Error al actualizar');
-      } catch (error) { alert('Error al guardar.'); obtenerPedidos(); }
+      } catch (error) {
+        if (error && error.message === 'SESION_CADUCADA') { sesionCaducada(); return; }
+        alert('Error al guardar.'); obtenerPedidos();
+      }
     }
 
     function abrirModal(orderId) {
@@ -276,7 +302,7 @@
       document.getElementById('modal-hora').textContent = hora;
       const esEnvio = pedido.direccion && pedido.direccion.trim() !== '' && pedido.direccion.toLowerCase() !== 'recogida en tienda';
       document.getElementById('modal-tipo').textContent = esEnvio ? 'PARA LLEVAR 🛵' : 'RECOGER EN TIENDA 🏪';
-      const items = pedido.detalle ? pedido.detalle.split(',').map(item => `<li>${esc(item.trim())}</li>`).join('') : '<li>Sin detalle</li>';
+      const items = parsearDetalle(pedido.detalle).map(item => `<li>${esc(item)}</li>`).join('') || '<li>Sin detalle</li>';
       document.getElementById('modal-productos').innerHTML = items;
       document.getElementById('modal-detalles').style.display = 'flex';
     }

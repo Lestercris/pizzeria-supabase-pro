@@ -66,8 +66,18 @@ async function login() {
     
     const authData = await response.json(); 
     const accessToken = authData.access_token;
-    
-    const perfiles = await fetchSupabase(`/rest/v1/perfiles?email=eq.${email}`);
+    const refreshToken = authData.refresh_token || null;
+    const expiresAt = authData.expires_at
+      ? authData.expires_at * 1000
+      : (authData.expires_in ? Date.now() + (authData.expires_in * 1000) : null);
+
+    // Consultamos el perfil con el token recién obtenido: la tabla perfiles
+    // ya no es legible con la clave anónima.
+    const perfilesRes = await fetch(SUPABASE_URL + '/rest/v1/perfiles?email=eq.' + encodeURIComponent(email), {
+      headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + accessToken }
+    });
+    if (!perfilesRes.ok) throw new Error('No se pudo verificar tu perfil. Inténtalo de nuevo.');
+    const perfiles = await perfilesRes.json();
     let nombreMostrar = email, rolReal = 'empleado';
     
     if (perfiles && perfiles.length > 0) { 
@@ -76,7 +86,7 @@ async function login() {
     }
 
     const esSesionCaducable = (rolReal !== 'cocina');
-    AuthGuard.saveSession(email, rolReal, accessToken, esSesionCaducable);
+    AuthGuard.saveSession(email, rolReal, accessToken, esSesionCaducable, refreshToken, expiresAt);
 
     if (rolReal === 'cocina') { 
       window.location.href = 'cocina.html'; 
@@ -277,7 +287,7 @@ function limpiarBaseDeDatos() { confirmarAccion('¡CUIDADO!', 'Esto borrará TOD
 
 document.addEventListener('DOMContentLoaded', () => {
   if (typeof AuthGuard !== 'undefined') {
-      if (!AuthGuard.protectPage(['admin', 'cocina'])) { document.getElementById('login-screen').style.display = 'flex'; return; }
+      if (!AuthGuard.protectPage(['admin', 'cocina', 'super_admin'])) { document.getElementById('login-screen').style.display = 'flex'; return; }
   }
   const session = AuthGuard.getSession();
   if (session) {
