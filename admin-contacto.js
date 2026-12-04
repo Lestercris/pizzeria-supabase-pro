@@ -10,6 +10,9 @@
 
   let mensajesGlobal = [];
   let resenasGlobal = [];
+  let intervaloMensajes = null;
+  let cargandoMensajes = false;
+  let firmaMensajes = '';
 
   /* ---------- Botón lateral ---------- */
   const sidebar = document.getElementById('sidebar');
@@ -37,7 +40,7 @@
         '<div class="mensajes-cabecera">' +
           '<div>' +
             '<h2>Mensajes de contacto</h2>' +
-            '<p>Preguntas recibidas desde el formulario de la web. La respuesta se guarda aquí y se abre tu correo; tendrás que pulsar Enviar en tu aplicación.</p>' +
+            '<p>Preguntas recibidas desde el formulario de la web. Se actualiza automáticamente cada 15 segundos. La respuesta se guarda aquí y se abre tu correo; tendrás que pulsar Enviar en tu aplicación.</p>' +
           '</div>' +
           '<button type="button" class="btn" id="btn-refrescar-mensajes" style="width:auto; background:#3498db;">🔄 Actualizar</button>' +
         '</div>' +
@@ -52,7 +55,7 @@
     }
 
     const refrescar = document.getElementById('btn-refrescar-mensajes');
-    if (refrescar) refrescar.addEventListener('click', cargarMensajes);
+    if (refrescar) refrescar.addEventListener('click', function () { cargarMensajes(false); });
   }
 
   /* ---------- Modal de respuesta ---------- */
@@ -124,33 +127,65 @@
     if (barra) barra.classList.remove('open');
 
     if (typeof intervaloAutoRefresco !== 'undefined' && intervaloAutoRefresco) clearInterval(intervaloAutoRefresco);
-    cargarMensajes();
+
+    if (intervaloMensajes) clearInterval(intervaloMensajes);
+    cargarMensajes(false);
+    intervaloMensajes = setInterval(function () {
+      if (!document.hidden) cargarMensajes(true);
+    }, 15000);
   }
 
-  // Al cambiar a otra sección, ocultar la de mensajes.
+  // Al cambiar a otra sección, ocultar la de mensajes y parar su refresco.
   const mostrarOriginal = window.mostrarSeccion;
   if (typeof mostrarOriginal === 'function') {
     window.mostrarSeccion = function (id, evento) {
+      if (id === 'mensajes') {
+        mostrarMensajes(evento);
+        return;
+      }
+      if (intervaloMensajes) { clearInterval(intervaloMensajes); intervaloMensajes = null; }
       const seccionMensajes = document.getElementById('seccion-mensajes');
       if (seccionMensajes) seccionMensajes.style.display = 'none';
       return mostrarOriginal(id, evento);
     };
   }
 
+  document.addEventListener('visibilitychange', function () {
+    const seccionMensajes = document.getElementById('seccion-mensajes');
+    if (!document.hidden && seccionMensajes && seccionMensajes.style.display === 'block') {
+      cargarMensajes(true);
+    }
+  });
+
   /* ---------- Mensajes de contacto ---------- */
-  async function cargarMensajes() {
+  async function cargarMensajes(silencioso) {
+    if (cargandoMensajes) return;
+    cargandoMensajes = true;
+
     const contenedor = document.getElementById('lista-mensajes');
-    if (contenedor && !contenedor.querySelector('.mensaje-card')) {
+    if (!silencioso && contenedor && !contenedor.querySelector('.mensaje-card')) {
       contenedor.innerHTML = '<p class="admin-contacto-vacio">Cargando mensajes...</p>';
     }
 
     try {
       const data = await fetchSupabase('/rest/v1/mensajes_contacto?select=*&order=fecha.desc');
-      mensajesGlobal = data || [];
-      renderizarMensajes();
+      const firma = JSON.stringify(data || []);
+
+      // Solo repintamos si ha entrado, cambiado o desaparecido un mensaje.
+      if (firma !== firmaMensajes) {
+        const scrollActual = window.scrollY;
+        firmaMensajes = firma;
+        mensajesGlobal = data || [];
+        renderizarMensajes();
+        if (silencioso) window.scrollTo(0, scrollActual);
+      }
     } catch (error) {
-      if (contenedor) contenedor.innerHTML = '<p class="admin-contacto-vacio">No se pudieron cargar los mensajes. Comprueba que el SQL de contacto está ejecutado.</p>';
-      mostrarAlerta('Error al cargar mensajes: ' + error.message, 'error');
+      if (!silencioso) {
+        if (contenedor) contenedor.innerHTML = '<p class="admin-contacto-vacio">No se pudieron cargar los mensajes. Comprueba que el SQL de contacto está ejecutado.</p>';
+        mostrarAlerta('Error al cargar mensajes: ' + error.message, 'error');
+      }
+    } finally {
+      cargandoMensajes = false;
     }
   }
 
