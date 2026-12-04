@@ -18,7 +18,11 @@
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="geo.region" content="ES-MC">
   <meta name="geo.placename" content="Lorca">
+  <meta name="geo.position" content="37.6737;-1.6991">
+  <meta name="ICBM" content="37.6737, -1.6991">
   <link rel="canonical" href="https://pizzeriahermanosrivas.com/">
+  <link rel="alternate" hreflang="es-ES" href="https://pizzeriahermanosrivas.com/">
+  <link rel="alternate" hreflang="x-default" href="https://pizzeriahermanosrivas.com/">
   <link rel="preconnect" href="https://afarkzyxssgcpmnquqdp.supabase.co" crossorigin>
 
   <meta property="og:type" content="website">
@@ -30,6 +34,7 @@
   <meta property="og:image" content="https://pizzeriahermanosrivas.com/og-image.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:alt" content="Pizza artesanal de Pizzería Hermanos Rivas en Lorca">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Pizzería Hermanos Rivas | Pizza artesanal en Lorca">
@@ -98,6 +103,10 @@
     .categorias button { background: white; border: 1px solid #ccc; color: #555; padding: 8px 16px; border-radius: 20px; cursor: pointer; font-size: 0.9rem; font-weight: 600; transition: all 0.2s; }
     .categorias button:hover { border-color: #c0392b; color: #c0392b; }
     .categorias button.activa { background: #c0392b; border-color: #c0392b; color: white; }
+
+    /* Título de la carta */
+    .carta-titulo { font-size: clamp(1.25rem, 2.6vw, 1.5rem); color: #c0392b; margin: 2px 0 12px; letter-spacing: 0.2px; }
+    .catalogo-noscript { background: #fff; border: 1px solid #eadfd5; border-radius: 12px; padding: 18px; color: #555; }
 
     /* Catálogo */
     .catalogo { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
@@ -247,11 +256,33 @@
           "@type": "City",
           "name": "Lorca"
         },
+        "geo": {
+          "@type": "GeoCoordinates",
+          "latitude": 37.6737,
+          "longitude": -1.6991
+        },
+        "hasMap": "https://www.google.com/maps/search/?api=1&query=Pizzer%C3%ADa%20Hermanos%20Rivas%2C%20Calle%20Colmenarico%201%2C%20Lorca",
+        "openingHoursSpecification": [
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday"],
+            "opens": "18:00",
+            "closes": "23:59"
+          },
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": ["Friday", "Saturday", "Sunday"],
+            "opens": "18:00",
+            "closes": "02:00"
+          }
+        ],
         "openingHours": [
           "Mo-Th 18:00-00:00",
           "Fr-Su 18:00-02:00"
         ],
-        "hasMenu": "https://pizzeriahermanosrivas.com/#catalogo",
+        "hasMenu": "https://pizzeriahermanosrivas.com/#carta",
+        "acceptsReservations": false,
+        "paymentAccepted": "Efectivo, Tarjeta",
         "sameAs": [
           "https://www.facebook.com/pizzeria.hr/",
           "https://www.instagram.com/pizzeria_hr/"
@@ -339,9 +370,13 @@
   <div class="main-content">
     <div class="container">
       <main>
+        <h2 class="carta-titulo" id="carta">Nuestra carta</h2>
         <div id="categorias-container" class="categorias"></div>
         <div id="catalogo" class="catalogo">
           <div class="loader">Cargando el menú...</div>
+          <noscript>
+            <p class="catalogo-noscript">Nuestra carta incluye pizzas artesanas, entrantes, postres y bebidas. Llámanos al <a href="tel:+34868965965">868 965 965</a> o pide por <a href="https://wa.me/34601860462?text=Hola%2C%20quiero%20hacer%20un%20pedido">WhatsApp</a>.</p>
+          </noscript>
         </div>
         <div class="paginacion" id="paginacion" style="display: none;">
           <button id="btn-prev" onclick="cambiarPagina(-1)">« Anterior</button>
@@ -510,6 +545,73 @@
     }
 
     function imagenesDe(p) { const raw = p.ImagenURL || p.Imagen || ''; return String(raw).split(',').map(function (u) { return u.trim(); }).filter(function (u) { return u !== ''; }); }
+
+    // === Datos estructurados de la carta (schema.org/Menu) ===
+    // Se generan con los productos reales para que Google pueda entender
+    // la carta sin depender del HTML renderizado.
+    function construirMenuSchema(lista) {
+      const secciones = new Map();
+
+      (lista || []).forEach(function (p) {
+        if (!p || !p.Nombre || !(precioNum(p.Precio) > 0)) return;
+        const categoria = (p.Categoria || 'Otros').trim() || 'Otros';
+        if (!secciones.has(categoria)) secciones.set(categoria, []);
+
+        const descripcion = [p.Descripcion, p.Ingredientes]
+          .filter(function (t) { return t && String(t).trim() !== ''; })
+          .join(' ')
+          .trim();
+
+        const item = {
+          '@type': 'MenuItem',
+          name: String(p.Nombre).trim(),
+          offers: {
+            '@type': 'Offer',
+            price: precioNum(p.Precio).toFixed(2),
+            priceCurrency: 'EUR',
+            availability: 'https://schema.org/InStock'
+          }
+        };
+        if (descripcion) item.description = descripcion;
+        const imagen = imagenesDe(p)[0];
+        if (imagen) item.image = imagen;
+
+        secciones.get(categoria).push(item);
+      });
+
+      if (!secciones.size) return null;
+
+      return {
+        '@context': 'https://schema.org',
+        '@type': 'Menu',
+        '@id': 'https://pizzeriahermanosrivas.com/#carta',
+        name: 'Carta de Pizzería Hermanos Rivas',
+        description: 'Pizzas artesanas, entrantes, postres y bebidas en Lorca, Murcia.',
+        inLanguage: 'es',
+        url: 'https://pizzeriahermanosrivas.com/#carta',
+        hasMenuSection: Array.from(secciones.entries()).map(function (par) {
+          return {
+            '@type': 'MenuSection',
+            name: par[0],
+            hasMenuItem: par[1]
+          };
+        })
+      };
+    }
+
+    function inyectarMenuSchema(lista) {
+      const previo = document.getElementById('schema-carta');
+      if (previo) previo.remove();
+
+      const menu = construirMenuSchema(lista);
+      if (!menu) return;
+
+      const script = document.createElement('script');
+      script.type = 'application/ld+json';
+      script.id = 'schema-carta';
+      script.textContent = JSON.stringify(menu);
+      document.head.appendChild(script);
+    }
 
     // === Vista previa (lightbox) de las imágenes del catálogo ===
     let lbProducto = null, lbFotos = [], lbIdx = 0, lbTrigger = null, lbTouchX = null, lbTouchY = null;
@@ -762,8 +864,8 @@
 
         cont.innerHTML = slides.map((s, i) => `
           <div class="hero-slide ${i === 0 ? 'on' : ''}">
-            <img src="${s.imagen_url}" alt="${s.titulo || ''}" ${i === 0 ? '' : 'loading="lazy"'}>
-            ${s.titulo ? `<div class="hero-cap">${s.titulo}</div>` : ''}
+            <img src="${esc(s.imagen_url)}" alt="${esc(s.titulo || '')}" decoding="async" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'}>
+            ${s.titulo ? `<div class="hero-cap">${esc(s.titulo)}</div>` : ''}
           </div>
         `).join('');
 
@@ -797,6 +899,7 @@
     function mostrarProductos(lista) {
       if (!Array.isArray(lista)) { document.getElementById('catalogo').innerHTML = '<p style="color:#c0392b">Error de respuesta.</p>'; return; }
       productos = lista.filter(function (p) { return esVisible(p) && precioNum(p.Precio) > 0; });
+      inyectarMenuSchema(productos);
       
       if (!productos.length) { 
         document.getElementById('catalogo').innerHTML = '<p style="color:#999">No hay productos disponibles ahora mismo.</p>'; 

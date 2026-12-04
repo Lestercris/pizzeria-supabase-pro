@@ -1,5 +1,10 @@
 User-agent: *
 Allow: /
+
 Disallow: /admin
+Disallow: /admin.html
 Disallow: /cocina
+Disallow: /cocina.html
+Disallow: /supabase/
+
 Sitemap: https://pizzeriahermanosrivas.com/sitemap.xml
