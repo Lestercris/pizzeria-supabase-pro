@@ -444,6 +444,8 @@ a { color: inherit; }
   letter-spacing: 0.02em;
 }
 
+#menu-updated { color: var(--red); font-weight: 600; }
+
 /* ---------- Accesibilidad ---------- */
 .menu-tools a:focus-visible,
 .menu-tools button:focus-visible,

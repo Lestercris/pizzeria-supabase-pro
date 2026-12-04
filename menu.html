@@ -99,7 +99,7 @@
         <div class="menu-contact">
           <p>Calle Colmenarico 1, bajo 4 · 30800 Lorca</p>
           <p><a href="tel:+34868965965">868 965 965</a> · <a href="https://wa.me/34601860462">WhatsApp</a></p>
-          <p class="menu-note">Precios en euros.</p>
+          <p class="menu-note"><span id="menu-updated" title="La carta se actualiza automáticamente cada minuto">Actualizando…</span> · Precios en euros.</p>
         </div>
       </footer>
     </main>
@@ -111,6 +111,7 @@
 
       const SUPABASE_URL = 'https://afarkzyxssgcpmnquqdp.supabase.co';
       const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFmYXJrenl4c3NnY3BtbnF1cWRwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMxMzI2NTUsImV4cCI6MjEwODcwODY1NX0.J7gSycaeum0bUzx9tss5OM4WfPUt5BswqxnSEI0RgiY';
+      const REFRESCO_MS = 60 * 1000;
       const ORDEN_CATEGORIAS = ['Promociones', 'Pizzas', 'Entrantes', 'Postres', 'Bebidas'];
       const NOMBRES_CATEGORIA = {
         Promociones: 'Promociones',
@@ -264,8 +265,24 @@
         inyectarSchema(secciones);
       }
 
-      async function cargarCarta() {
+      let ultimaFirma = '';
+      let cargando = false;
+      let temporizador = null;
+
+      function marcarActualizado() {
+        const etiqueta = document.getElementById('menu-updated');
+        if (!etiqueta) return;
+        const hora = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+        etiqueta.textContent = 'Actualizado a las ' + hora;
+      }
+
+      async function cargarCarta(silencioso) {
+        if (cargando) return;
+        cargando = true;
+
         const contenedor = document.getElementById('menu-sections');
+        const control = new AbortController();
+        const limite = setTimeout(function () { control.abort(); }, 15000);
 
         try {
           const respuesta = await fetch(
@@ -275,23 +292,59 @@
                 'apikey': SUPABASE_ANON_KEY,
                 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY
               },
-              cache: 'no-store'
+              cache: 'no-store',
+              signal: control.signal
             }
           );
 
           if (!respuesta.ok) throw new Error('HTTP ' + respuesta.status);
           const productos = await respuesta.json();
-          renderizarSecciones(agruparProductos(productos));
+          const firma = JSON.stringify(productos);
+
+          // Solo repintamos si el admin ha cambiado algo.
+          if (firma !== ultimaFirma) {
+            const scrollActual = window.scrollY;
+            ultimaFirma = firma;
+            renderizarSecciones(agruparProductos(productos));
+            if (silencioso) window.scrollTo(0, scrollActual);
+          }
+
+          marcarActualizado();
         } catch (error) {
-          contenedor.innerHTML = '<div class="menu-error">' +
-            '<p><strong>La carta no está disponible en este momento.</strong></p>' +
-            '<p>Llámanos al <a href="tel:+34868965965">868 965 965</a> o pide por <a href="https://wa.me/34601860462">WhatsApp</a>.</p>' +
-          '</div>';
-          console.error('Error al cargar la carta:', error);
+          // Si ya había carta en pantalla, un fallo de refresco no la borra.
+          if (!silencioso) {
+            contenedor.innerHTML = '<div class="menu-error">' +
+              '<p><strong>La carta no está disponible en este momento.</strong></p>' +
+              '<p>Llámanos al <a href="tel:+34868965965">868 965 965</a> o pide por <a href="https://wa.me/34601860462">WhatsApp</a>.</p>' +
+            '</div>';
+            console.error('Error al cargar la carta:', error);
+          }
+        } finally {
+          clearTimeout(limite);
+          cargando = false;
         }
       }
 
-      document.addEventListener('DOMContentLoaded', cargarCarta);
+      function iniciarRefresco() {
+        if (temporizador) clearInterval(temporizador);
+
+        temporizador = setInterval(function () {
+          if (!document.hidden) cargarCarta(true);
+        }, REFRESCO_MS);
+
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden) cargarCarta(true);
+        });
+
+        window.addEventListener('pageshow', function (evento) {
+          if (evento.persisted) cargarCarta(true);
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        cargarCarta(false);
+        iniciarRefresco();
+      });
     })();
   </script>
 </body>
