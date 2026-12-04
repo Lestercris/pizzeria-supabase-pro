@@ -140,6 +140,9 @@
     .producto .desc { font-size: 0.85rem; color: #666; margin-bottom: 8px; flex: 1; }
     .producto .ingredientes { font-size: 0.78rem; color: #888; font-style: italic; margin-bottom: 10px; }
     .producto .precio { font-size: 1.25rem; font-weight: bold; color: #27ae60; margin-bottom: 10px; }
+    .producto .precio.precio-consultar { color: #7f8c8d; font-size: 1rem; }
+    .producto .btn-consultar { display: block; text-align: center; background: #25D366; color: white; padding: 10px; border-radius: 8px; font-size: 0.9rem; font-weight: 600; text-decoration: none; transition: background 0.2s; }
+    .producto .btn-consultar:hover { background: #1ebe5a; }
     .producto button { background: #c0392b; color: white; border: none; padding: 10px; border-radius: 8px; cursor: pointer; font-size: 0.95rem; font-weight: 600; transition: background 0.2s; }
     .producto button:hover { background: #a93226; }
 
@@ -562,7 +565,11 @@
       const secciones = new Map();
 
       (lista || []).forEach(function (p) {
-        if (!p || !p.Nombre || !(precioNum(p.Precio) > 0)) return;
+        if (!p || !p.Nombre) return;
+        const precio = precioNum(p.Precio);
+        const mostrarPrecio = p.MostrarPrecio !== false;
+        if (mostrarPrecio && precio <= 0) return;
+
         const categoria = (p.Categoria || 'Otros').trim() || 'Otros';
         if (!secciones.has(categoria)) secciones.set(categoria, []);
 
@@ -573,14 +580,16 @@
 
         const item = {
           '@type': 'MenuItem',
-          name: String(p.Nombre).trim(),
-          offers: {
+          name: String(p.Nombre).trim()
+        };
+        if (mostrarPrecio) {
+          item.offers = {
             '@type': 'Offer',
-            price: precioNum(p.Precio).toFixed(2),
+            price: precio.toFixed(2),
             priceCurrency: 'EUR',
             availability: 'https://schema.org/InStock'
-          }
-        };
+          };
+        }
         if (descripcion) item.description = descripcion;
         const imagen = imagenesDe(p)[0];
         if (imagen) item.image = imagen;
@@ -767,16 +776,32 @@
       });
     }
 
+     async function pedirProductosPublicos() {
+      const headers = { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY };
+
+      // La vista pública oculta el precio cuando el admin lo desactiva.
+      const vista = await fetch(SUPABASE_URL + '/rest/v1/productos_publicos?select=*&order=id.desc', {
+        headers: headers,
+        cache: 'no-store'
+      });
+      if (vista.ok) return vista.json();
+
+      // Compatibilidad mientras no se haya ejecutado el SQL de la vista.
+      const tabla = await fetch(SUPABASE_URL + '/rest/v1/productos?select=*&disponible=eq.true&order=id.desc', {
+        headers: headers,
+        cache: 'no-store'
+      });
+      if (!tabla.ok) throw new Error('No se pudo cargar el menú');
+      return tabla.json();
+    }
+
      async function cargarProductos() {
       try {
-        const response = await fetch(SUPABASE_URL + '/rest/v1/productos?select=*&disponible=eq.true', {
-          headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY },
-          cache: 'no-store'
-        });
-        const data = await response.json();
+        const data = await pedirProductosPublicos();
         productos = data.map(p => ({
           ID: p.id, Categoria: p.categoria, Nombre: p.nombre, Descripcion: p.descripcion,
-          Ingredientes: p.ingredientes, Precio: p.precio, ImagenURL: p.imagen_url, Disponible: p.disponible ? 'si' : 'no'
+          Ingredientes: p.ingredientes, Precio: p.precio, ImagenURL: p.imagen_url, Disponible: p.disponible ? 'si' : 'no',
+          MostrarPrecio: !(p.mostrar_precio === false || p.mostrar_precio === 'false' || p.mostrar_precio === 0 || p.mostrar_precio === '0')
         }));
         mostrarProductos(productos); 
       } catch (error) {
@@ -907,7 +932,7 @@
 
     function mostrarProductos(lista) {
       if (!Array.isArray(lista)) { document.getElementById('catalogo').innerHTML = '<p style="color:#c0392b">Error de respuesta.</p>'; return; }
-      productos = lista.filter(function (p) { return esVisible(p) && precioNum(p.Precio) > 0; });
+      productos = lista.filter(function (p) { return esVisible(p) && (precioNum(p.Precio) > 0 || p.MostrarPrecio === false); });
       inyectarMenuSchema(productos);
       
       if (!productos.length) { 
@@ -969,7 +994,14 @@
         const imagenes = '<div class="producto-media">' +
           (fotos.length > 1 ? '<span class="prod-count">' + fotos.length + ' fotos</span>' : '') +
           '<div class="prod-track">' + slides + '</div></div>';
-        return '<article class="producto">' + imagenes + '<div class="producto-body"><h3>' + esc(p.Nombre) + '</h3><p class="desc">' + esc(p.Descripcion) + '</p><p class="ingredientes">' + esc(p.Ingredientes) + '</p><p class="precio">' + moneda(precioNum(p.Precio)) + '</p><button type="button" onclick="agregarAlCarrito(\'' + esc(p.ID) + '\')">Añadir al carrito</button></div></article>';
+        const precioOculto = p.MostrarPrecio === false;
+        const precioHtml = precioOculto
+          ? '<p class="precio precio-consultar">Consultar</p>'
+          : '<p class="precio">' + moneda(precioNum(p.Precio)) + '</p>';
+        const accionHtml = precioOculto
+          ? '<a class="btn-consultar" href="https://wa.me/34601860462?text=' + encodeURIComponent('Hola, quiero consultar el precio de ' + (p.Nombre || 'este producto')) + '" target="_blank" rel="noopener noreferrer">Consultar por WhatsApp</a>'
+          : '<button type="button" onclick="agregarAlCarrito(\'' + pid + '\')">Añadir al carrito</button>';
+        return '<article class="producto">' + imagenes + '<div class="producto-body"><h3>' + esc(p.Nombre) + '</h3><p class="desc">' + esc(p.Descripcion) + '</p><p class="ingredientes">' + esc(p.Ingredientes) + '</p>' + precioHtml + accionHtml + '</div></article>';
       }).join('');
 
       const paginacionDiv = document.getElementById('paginacion');

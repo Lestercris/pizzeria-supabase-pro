@@ -163,13 +163,16 @@
         const grupos = new Map();
 
         (productos || []).forEach(function (p) {
-          if (!p || !p.nombre || precioNum(p.precio) <= 0) return;
+          if (!p || !p.nombre) return;
+          const precio = precioNum(p.precio);
+          const mostrarPrecio = !(p.mostrar_precio === false || p.mostrar_precio === 'false' || p.mostrar_precio === 0 || p.mostrar_precio === '0');
+          if (precio <= 0 && mostrarPrecio) return;
           const categoria = String(p.categoria || 'Otros').trim() || 'Otros';
           if (!grupos.has(categoria)) grupos.set(categoria, []);
           grupos.get(categoria).push({
             nombre: String(p.nombre).trim(),
             precio: p.precio,
-            mostrar_precio: !(p.mostrar_precio === false || p.mostrar_precio === 'false' || p.mostrar_precio === 0 || p.mostrar_precio === '0'),
+            mostrar_precio: mostrarPrecio,
             detalle: detalleDe(p)
           });
         });
@@ -283,6 +286,28 @@
         etiqueta.textContent = 'Actualizado a las ' + hora;
       }
 
+      async function pedirProductos(signal) {
+        const headers = {
+          'apikey': SUPABASE_ANON_KEY,
+          'Authorization': 'Bearer ' + SUPABASE_ANON_KEY
+        };
+
+        // La vista pública enmascara el precio cuando el admin lo oculta.
+        const vista = await fetch(
+          SUPABASE_URL + '/rest/v1/productos_publicos?select=*&order=categoria.asc,precio.desc',
+          { headers, cache: 'no-store', signal }
+        );
+        if (vista.ok) return vista.json();
+
+        // Compatibilidad mientras no se haya ejecutado el SQL de la vista.
+        const tabla = await fetch(
+          SUPABASE_URL + '/rest/v1/productos?select=*&disponible=eq.true&order=categoria.asc,precio.desc',
+          { headers, cache: 'no-store', signal }
+        );
+        if (!tabla.ok) throw new Error('HTTP ' + tabla.status);
+        return tabla.json();
+      }
+
       async function cargarCarta(silencioso) {
         if (cargando) return;
         cargando = true;
@@ -292,20 +317,7 @@
         const limite = setTimeout(function () { control.abort(); }, 15000);
 
         try {
-          const respuesta = await fetch(
-            SUPABASE_URL + '/rest/v1/productos?select=*&disponible=eq.true&order=categoria.asc,precio.desc',
-            {
-              headers: {
-                'apikey': SUPABASE_ANON_KEY,
-                'Authorization': 'Bearer ' + SUPABASE_ANON_KEY
-              },
-              cache: 'no-store',
-              signal: control.signal
-            }
-          );
-
-          if (!respuesta.ok) throw new Error('HTTP ' + respuesta.status);
-          const productos = await respuesta.json();
+          const productos = await pedirProductos(control.signal);
           const firma = JSON.stringify(productos);
 
           // Solo repintamos si el admin ha cambiado algo.
