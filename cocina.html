@@ -22,7 +22,7 @@
     <div style="display: flex; align-items: center; gap: 15px;">
       <div class="connection-status" style="display: flex; align-items: center; gap: 8px;">
         <div class="dot" id="status-dot" style="width:10px; height:10px; border-radius:50%; background:#e74c3c;"></div>
-        <span id="status-text">Esperando...</span>
+        <span id="status-text" title="Solo se muestran pedidos de las últimas 24 horas">Esperando...</span>
       </div>
       <div class="clock" id="reloj">00:00:00</div>
       <button class="btn-salir" onclick="cerrarSesionCocina()">🚪 Salir</button>
@@ -35,7 +35,7 @@
   
   <div class="empty-state" id="empty-state" style="display: none;">
     <h2>¡Todo al día! 🍕</h2>
-    <p>No hay pedidos pendientes en este momento.</p>
+    <p>No hay pedidos pendientes en las últimas 24 horas.</p>
   </div>
 
   <div class="modal-overlay" id="modal-detalles" onclick="cerrarModal(event)">
@@ -70,6 +70,9 @@
     let pedidosGlobal = [];
     let miNombre = localStorage.getItem('cocina_nombre') || '';
     let intervaloCarga = null;
+
+    // Cocina solo muestra los pedidos de las últimas 24 horas.
+    const VENTANA_PEDIDOS_MS = 24 * 60 * 60 * 1000;
 
     // 🔥 INICIALIZACIÓN Y CONTROL DE ACCESO
     document.addEventListener('DOMContentLoaded', async () => {
@@ -167,8 +170,15 @@
         if (!response.ok) throw new Error('Error de red');
         const pedidos = await response.json();
         document.getElementById('status-dot').style.backgroundColor = '#27ae60';
-        document.getElementById('status-text').textContent = 'Conectado';
-        pedidosGlobal = pedidos.filter(p => !p.cocinero || p.cocinero === miNombre);
+        document.getElementById('status-text').textContent = 'Conectado · 24 h';
+        const ahora = Date.now();
+        pedidosGlobal = pedidos
+          .filter(p => !p.cocinero || p.cocinero === miNombre)
+          .filter(p => {
+            if (!p.fecha) return true;
+            const fecha = new Date(p.fecha).getTime();
+            return !isFinite(fecha) || (ahora - fecha) <= VENTANA_PEDIDOS_MS;
+          });
         renderizarPedidos(pedidosGlobal);
       } catch (error) {
         if (error && error.message === 'SESION_CADUCADA') { sesionCaducada(); return; }
