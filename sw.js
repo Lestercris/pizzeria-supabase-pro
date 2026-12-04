@@ -4,7 +4,7 @@
    No cachea el panel de administración ni las llamadas a Supabase.
    ============================================================ */
 
-const VERSION = 'v8';
+const VERSION = 'v9';
 const CACHE = 'pizzeria-pwa-' + VERSION;
 const SCOPE = self.registration.scope;
 const BASE = new URL(SCOPE).pathname;
