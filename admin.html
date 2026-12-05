@@ -128,7 +128,7 @@
         <header class="manual-cover">
           <div class="manual-cover-top">
             <span class="manual-kicker">Guía oficial</span>
-            <span>Edición 2026 · Nº 01</span>
+            <span>Edición 2026 · Nº 02</span>
           </div>
           <div class="manual-cover-main">
             <div>
@@ -139,8 +139,8 @@
                 <button type="button" class="manual-btn manual-btn-outline" onclick="window.print()">Imprimir / PDF</button>
               </div>
               <div class="manual-meta-chips">
-                <span class="manual-chip">7 capítulos</span>
-                <span class="manual-chip">Lectura de 12 min</span>
+                <span class="manual-chip">8 capítulos</span>
+                <span class="manual-chip">Lectura de 15 min</span>
                 <span class="manual-chip">Edición 2026</span>
               </div>
             </div>
@@ -193,20 +193,25 @@
               <strong>Slider y reseñas</strong>
               <small>La imagen de la pizzería y la voz de los clientes.</small>
             </a>
-            <a class="manual-toc-card" href="#manual-configuracion">
+            <a class="manual-toc-card" href="#manual-mensajes">
               <span class="manual-toc-num">05</span>
+              <strong>Mensajes de contacto</strong>
+              <small>Consultas, presupuestos y respuestas por email.</small>
+            </a>
+            <a class="manual-toc-card" href="#manual-configuracion">
+              <span class="manual-toc-num">06</span>
               <strong>Configuración</strong>
               <small>Datos, pagos, mantenimiento y Navidad.</small>
               <span class="manual-toc-badge">Super admin</span>
             </a>
             <a class="manual-toc-card" href="#manual-usuarios">
-              <span class="manual-toc-num">06</span>
+              <span class="manual-toc-num">07</span>
               <strong>Usuarios</strong>
               <small>El equipo, sus roles y sus accesos.</small>
               <span class="manual-toc-badge">Super admin</span>
             </a>
             <a class="manual-toc-card" href="#manual-extras">
-              <span class="manual-toc-num">07</span>
+              <span class="manual-toc-num">08</span>
               <strong>Extras y dudas</strong>
               <small>Instalar la app, Navidad y preguntas frecuentes.</small>
             </a>
@@ -234,6 +239,7 @@
                     <tr><td>Productos y promociones</td><td>Sí</td><td>Sí</td></tr>
                     <tr><td>Pedidos</td><td>Sí</td><td>Sí</td></tr>
                     <tr><td>Slider y reseñas</td><td>Sí</td><td>Sí</td></tr>
+                    <tr><td>Mensajes de contacto</td><td>Sí</td><td>Sí</td></tr>
                     <tr><td>Manual de uso</td><td>Sí</td><td>Sí</td></tr>
                     <tr><td>Configuración de la web</td><td>No</td><td>Sí</td></tr>
                     <tr><td>Usuarios y permisos</td><td>No</td><td>Sí</td></tr>
@@ -248,7 +254,7 @@
               </ol>
               <div class="manual-callout">
                 <strong>Consejo de la casa</strong>
-                Si no ves <em>Configuración</em> o <em>Usuarios</em>, no es un error: esas áreas están reservadas al super administrador.
+                Si no ves <em>Configuración</em> o <em>Usuarios</em>, no es un error: esas áreas están reservadas al super administrador. Si tu cuenta aparece como <strong>Empleado</strong>, no podrá entrar al panel: pide que te cambien el rol a <strong>Admin</strong>.
               </div>
             </div>
             <aside class="manual-aside">
@@ -280,7 +286,7 @@
                 <li><strong>Pulsa “+ Nuevo Producto”</strong><p>Se abre el formulario con el ID automático y los campos vacíos.</p></li>
                 <li><strong>Rellena nombre, precio y categoría</strong><p>El nombre y el precio son obligatorios. La categoría decide en qué filtro del menú aparecerá.</p></li>
                 <li><strong>Añade la descripción, los ingredientes y la imagen</strong><p>La descripción vende; los ingredientes informan. Sube una foto nítida y espera a que aparezca <em>“Imagen subida”</em>.</p></li>
-                <li><strong>Marca “Disponible” y guarda</strong><p>Si no está disponible, no se mostrará en la web. Al guardar, la lista se actualiza sola.</p></li>
+                <li><strong>Marca “Disponible” y guarda</strong><p>Si no está disponible, no se mostrará en la web. La casilla <strong>Mostrar precio en la carta</strong> decide si el precio se publica o aparece como “Consultar”.</p></li>
               </ol>
 
               <h3>Qué significa cada campo</h3>
@@ -297,6 +303,7 @@
                     <tr><td><strong>Ingredientes</strong></td><td>Los ingredientes principales.</td><td>Sepáralos con comas para que se lean bien.</td></tr>
                     <tr><td><strong>Imagen</strong></td><td>Foto del producto.</td><td>Mejor horizontal, bien iluminada y sin texto.</td></tr>
                     <tr><td><strong>Disponible</strong></td><td>Marca si se puede pedir ahora.</td><td>Desmárcalo si se ha agotado.</td></tr>
+                    <tr><td><strong>Mostrar precio</strong></td><td>Marca si el precio se publica en la carta.</td><td>Desmarcado, la carta muestra “Consultar”.</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -304,6 +311,19 @@
               <div class="manual-callout">
                 <strong>Promociones, paso a paso</strong>
                 Para que una oferta aparezca en el filtro <strong>Promociones</strong> de la web: crea el producto, elige la categoría <strong>Promociones</strong>, ponle un precio mayor que 0, marca <strong>Disponible</strong> y guarda. El filtro aparecerá automáticamente en el menú público cuando exista al menos una promoción.
+              </div>
+
+              <h3>Carta pública, precios y QR</h3>
+              <p>La carta pública está en <strong>menu.html</strong> y se enlaza desde “Ver menú completo”. Se actualiza sola cada minuto cuando cambias un producto, un precio o la disponibilidad; no hay que volver a publicar la web.</p>
+              <div class="manual-mini-grid">
+                <div class="manual-mini"><h4>Precio visible</h4><p>Con “Mostrar precio en la carta” marcado, el precio aparece en la carta y en el catálogo de la web.</p></div>
+                <div class="manual-mini"><h4>Precio oculto</h4><p>Si lo desmarcas, la carta muestra “Consultar”. El precio sigue visible en el panel y deja de enviarse a la API pública.</p></div>
+                <div class="manual-mini"><h4>QR de la carta</h4><p>El QR abre siempre la versión online. Puedes imprimirlo o ponerlo en las mesas; no hay que regenerarlo cuando cambian los precios.</p></div>
+                <div class="manual-mini"><h4>Imprimir / PDF</h4><p>La carta tiene un botón para imprimir o guardar en PDF en tamaño A4.</p></div>
+              </div>
+              <div class="manual-callout">
+                <strong>Ocultar un precio sin perderlo</strong>
+                Desmarca “Mostrar precio en la carta” y guarda. En la carta aparecerá <strong>“Consultar”</strong>. En la home, ese producto mostrará “Consultar” y un botón de WhatsApp en lugar de “Añadir al carrito”. Para volver a publicarlo, márcalo otra vez.
               </div>
 
               <div class="manual-mini-grid">
@@ -394,6 +414,7 @@
               <p class="manual-kicker">Ritmo de cocina</p>
               <h3>15 segundos</h3>
               <p>La lista de pedidos se actualiza automáticamente cada 15 segundos. Si estás en otra sección, al volver a <strong>Pedidos</strong> se recarga.</p>
+              <p>La pantalla de <strong>Cocina</strong> muestra solo los pedidos de las <strong>últimas 24 horas</strong>, para que el monitor no se llene con pedidos antiguos.</p>
               <p>Usa <strong>Mostrar 25</strong> o <strong>Mostrar 50</strong> en horas punta para ver más pedidos de un vistazo.</p>
               <div class="manual-callout manual-callout--plain">
                 <strong>Truco</strong>
@@ -430,10 +451,22 @@
                 <table class="manual-table">
                   <thead><tr><th>Estado</th><th>Qué significa</th><th>Acción</th></tr></thead>
                   <tbody>
-                    <tr><td><strong>Pendiente</strong></td><td>Aún no se ve en la web.</td><td>✅ Aprobar o 🗑️ Eliminar.</td></tr>
-                    <tr><td><strong>Publicada</strong></td><td>Se muestra en el footer público.</td><td>🚫 Ocultar o 🗑️ Eliminar.</td></tr>
+                    <tr><td><strong>Pendiente</strong></td><td>Aún no se ve en la web.</td><td>✅ Aprobar, 💬 Responder o 🗑️ Eliminar.</td></tr>
+                    <tr><td><strong>Publicada</strong></td><td>Se muestra en el footer público.</td><td>🚫 Ocultar, 💬 Responder o 🗑️ Eliminar.</td></tr>
                   </tbody>
                 </table>
+              </div>
+
+              <h3>Responder a una reseña</h3>
+              <ol class="manual-steps">
+                <li><strong>Pulsa “💬 Responder”</strong><p>Se abre un cuadro para escribir la respuesta del local.</p></li>
+                <li><strong>Escribe con calma</strong><p>Agradece la opinión o aclara lo que haga falta. La respuesta se guarda con la reseña.</p></li>
+                <li><strong>Guarda</strong><p>La respuesta aparece debajo de la reseña en la web pública, con el nombre del local.</p></li>
+                <li><strong>Para cambiarla</strong><p>Vuelve a pulsar “Responder”; el texto anterior se puede sustituir y guardar de nuevo.</p></li>
+              </ol>
+              <div class="manual-callout">
+                <strong>La respuesta es pública</strong>
+                Se ve en el pie de la web junto a la reseña. No es un correo privado: para hablar en privado con un cliente, usa el formulario de contacto o su teléfono.
               </div>
               <div class="manual-callout">
                 <strong>Modera con cariño</strong>
@@ -452,9 +485,66 @@
           <p class="manual-back"><a href="#manual-indice">↑ Volver al índice</a></p>
         </section>
 
-        <section class="manual-chapter" id="manual-configuracion">
+        <section class="manual-chapter" id="manual-mensajes">
           <div class="manual-chapter-head">
             <span class="manual-chapter-num">05</span>
+            <div>
+              <p class="manual-kicker">Atención al cliente</p>
+              <h2>Mensajes de contacto</h2>
+            </div>
+          </div>
+          <p class="manual-lead">El formulario de la home está pensado para pedidos grandes, eventos, comidas de empresa y preguntas concretas. Los mensajes llegan a esta pestaña para que puedas contestar en privado por email.</p>
+          <div class="manual-grid">
+            <div>
+              <h3>De dónde salen</h3>
+              <p>El cliente rellena <strong>nombre, email, teléfono, asunto y mensaje</strong> en la sección “¿Un pedido grande o un evento?”. El mensaje queda guardado en el panel; no se publica en la web.</p>
+
+              <h3>Qué significa cada estado</h3>
+              <div class="manual-table-wrap">
+                <table class="manual-table">
+                  <thead><tr><th>Estado</th><th>Qué significa</th><th>Qué hacer</th></tr></thead>
+                  <tbody>
+                    <tr><td><strong>Nuevo</strong></td><td>Acaba de llegar y no se ha abierto.</td><td>Leerlo y responder.</td></tr>
+                    <tr><td><strong>Leído</strong></td><td>Ya lo has abierto, pero falta contestar.</td><td>Responder cuando puedas.</td></tr>
+                    <tr><td><strong>Respondido</strong></td><td>Has guardado una respuesta.</td><td>Comprueba que la has enviado por email.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h3>Responder paso a paso</h3>
+              <ol class="manual-steps">
+                <li><strong>Entra en “📨 Mensajes”</strong><p>Solo lo ven Admin y Super admin. La lista se actualiza sola: los mensajes nuevos aparecen sin recargar.</p></li>
+                <li><strong>Lee el mensaje</strong><p>Si quieres, pulsa <strong>Marcar leído</strong> para saber que ya lo has visto.</p></li>
+                <li><strong>Pulsa “Responder”</strong><p>Escribe la respuesta. Se guarda en el panel y queda asociada al mensaje.</p></li>
+                <li><strong>Envía el correo</strong><p>Al guardar se abre tu aplicación de correo con el destinatario y el texto. Pulsa <strong>Enviar</strong>. Si usas Gmail, cancela la ventana de Windows y pulsa <strong>Abrir en Gmail</strong> en la ficha.</p></li>
+                <li><strong>Si no se abre el correo</strong><p>Pulsa <strong>Copiar email</strong> y envía el mensaje desde tu cuenta habitual.</p></li>
+              </ol>
+
+              <div class="manual-callout manual-callout--alert">
+                <strong>“Respondido” no significa “enviado”</strong>
+                Guardar la respuesta solo la deja registrada en el panel. El cliente no recibe nada hasta que pulses <strong>Enviar</strong> en tu correo. Para comprobarlo, mira la carpeta de Enviados y la bandeja del cliente.
+              </div>
+
+              <div class="manual-callout">
+                <strong>Presupuestos grandes</strong>
+                Responde con claridad: fecha, número de personas, productos, si es recogida o entrega y el precio total. Si falta algún dato, pregunta antes de cerrar el presupuesto.
+              </div>
+            </div>
+            <aside class="manual-aside">
+              <p class="manual-kicker">Buenas respuestas</p>
+              <h3>Contesta rápido y con datos</h3>
+              <p>Un mensaje de evento suele necesitar una respuesta rápida. Si no puedes cerrar el presupuesto en el momento, confirma que lo has recibido y di cuándo contestarás.</p>
+              <p>Estos mensajes son privados: no aparecen en la web. Las respuestas públicas son solo las de las reseñas.</p>
+              <div class="manual-quote">“Un presupuesto claro se cierra antes.”</div>
+              <p><a href="#manual-indice">↑ Volver al índice</a></p>
+            </aside>
+          </div>
+          <p class="manual-back"><a href="#manual-indice">↑ Volver al índice</a></p>
+        </section>
+
+        <section class="manual-chapter" id="manual-configuracion">
+          <div class="manual-chapter-head">
+            <span class="manual-chapter-num">06</span>
             <div>
               <p class="manual-kicker">Los cimientos</p>
               <h2>Configuración <span class="manual-badge-super">Solo super admin</span></h2>
@@ -502,7 +592,7 @@
 
         <section class="manual-chapter" id="manual-usuarios">
           <div class="manual-chapter-head">
-            <span class="manual-chapter-num">06</span>
+            <span class="manual-chapter-num">07</span>
             <div>
               <p class="manual-kicker">El equipo</p>
               <h2>Usuarios y permisos <span class="manual-badge-super">Solo super admin</span></h2>
@@ -524,9 +614,10 @@
                 <table class="manual-table">
                   <thead><tr><th>Rol</th><th>Para quién</th><th>Acceso</th></tr></thead>
                   <tbody>
-                    <tr><td><strong>Empleado</strong></td><td>Cuentas de equipo que no necesitan administrar el panel.</td><td>Perfil básico.</td></tr>
+                    <tr><td><strong>Empleado</strong></td><td>Cuentas internas que no necesitan panel.</td><td>Sin acceso al panel; se bloquea al entrar.</td></tr>
                     <tr><td><strong>Cocina</strong></td><td>Pantalla de cocina.</td><td>Monitor de pedidos de cocina.</td></tr>
-                    <tr><td><strong>Admin</strong></td><td>Encargados del día a día.</td><td>Productos, pedidos, slider, reseñas y manual.</td></tr>
+                    <tr><td><strong>Admin</strong></td><td>Encargados del día a día.</td><td>Productos, pedidos, slider, reseñas, mensajes y manual.</td></tr>
+                    <tr><td><strong>Super admin</strong></td><td>Responsable máximo.</td><td>Todo lo del Admin, más Configuración y Usuarios.</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -540,7 +631,7 @@
               </div>
               <div class="manual-callout manual-callout--alert">
                 <strong>El rol se cambia con cuidado</strong>
-                Convertir a alguien en <strong>Admin</strong> le da acceso a productos, pedidos, slider y reseñas. Revisa que sea la persona correcta.
+                Convertir a alguien en <strong>Admin</strong> le da acceso a productos, pedidos, slider, reseñas y mensajes. Revisa que sea la persona correcta.
               </div>
             </div>
             <aside class="manual-aside">
@@ -557,7 +648,7 @@
 
         <section class="manual-chapter" id="manual-extras">
           <div class="manual-chapter-head">
-            <span class="manual-chapter-num">07</span>
+            <span class="manual-chapter-num">08</span>
             <div>
               <p class="manual-kicker">Para ir más lejos</p>
               <h2>Extras y dudas</h2>
@@ -581,15 +672,22 @@
                 <div class="manual-faq"><h3>No puedo guardar un producto</h3><p>Revisa que el nombre, el precio y la categoría estén completos. Si la sesión caducó, vuelve a entrar.</p></div>
                 <div class="manual-faq"><h3>La imagen no se sube</h3><p>Prueba con JPG o PNG y espera a que aparezca “Imagen subida” antes de guardar.</p></div>
                 <div class="manual-faq"><h3>No aparecen pedidos nuevos</h3><p>Pulsa <strong>🔄 Actualizar</strong>. La lista también se refresca sola cada 15 segundos.</p></div>
+                <div class="manual-faq"><h3>No veo la pestaña Mensajes</h3><p>Solo aparece para Admin y Super admin. Si tu rol es Empleado, pide que te lo cambien. Si la sesión caducó, vuelve a entrar.</p></div>
+                <div class="manual-faq"><h3>He respondido pero el cliente no recibe el correo</h3><p>Guardar la respuesta no envía el email. Al guardar se abre tu correo: pulsa <strong>Enviar</strong> allí. Si no se abre, usa <strong>Copiar email</strong> o <strong>Abrir en Gmail</strong>.</p></div>
+                <div class="manual-faq"><h3>Un producto no aparece en la carta</h3><p>Comprueba que está <strong>Disponible</strong>, que el precio es mayor que 0 y que has guardado. La carta se actualiza sola; si no, recarga con Ctrl + F5.</p></div>
+                <div class="manual-faq"><h3>El precio aparece como “Consultar”</h3><p>Está desmarcado “Mostrar precio en la carta”. Vuelve a marcarlo y guarda para publicarlo.</p></div>
                 <div class="manual-faq"><h3>Quiero ocultar la Navidad</h3><p>El super admin puede desactivarla en Configuración. Los visitantes pueden ocultarla con el copo ❄️ de la cabecera.</p></div>
               </div>
 
               <h3>La lista final</h3>
               <ul class="manual-check">
                 <li>La carta está actualizada y con fotos.</li>
+                <li>Los precios que deben verse están publicados; los demás muestran “Consultar”.</li>
                 <li>Las promociones tienen su categoría y están disponibles.</li>
                 <li>Los pedidos del día tienen el estado correcto.</li>
-                <li>Las reseñas están moderadas.</li>
+                <li>Las reseñas están moderadas y, si hace falta, respondidas.</li>
+                <li>Los mensajes de contacto están contestados o marcados.</li>
+                <li>El QR de la carta y la versión imprimible están listos.</li>
                 <li>Hay una copia de seguridad reciente.</li>
               </ul>
             </div>
