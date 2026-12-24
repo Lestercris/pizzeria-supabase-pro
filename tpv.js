@@ -1,3 +1,7 @@
+/* auth.js lee estas variables globales para las peticiones autenticadas. */
+window.SUPABASE_URL = 'https://afarkzyxssgcpmnquqdp.supabase.co';
+window.SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFmYXJrenl4c3NnY3BtbnF1cWRwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMxMzI2NTUsImV4cCI6MjEwODcwODY1NX0.J7gSycaeum0bUzx9tss5OM4WfPUt5BswqxnSEI0RgiY';
+
 /* ============================================================
    TPV · Fase 1
    Caja, catálogo, cobro y ticket. Solo online.
