@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#c0392b">
   <title>TPV · Pizzería Hermanos Rivas</title>
   <script src="auth.js?v=2"></script>
-  <link rel="stylesheet" href="tpv.css?v=2">
+  <link rel="stylesheet" href="tpv.css?v=3">
 </head>
 <body>
 
@@ -33,11 +33,14 @@
 
       <div class="tpv-header-derecha">
         <span id="tpv-usuario" class="tpv-usuario"></span>
+        <button id="tpv-btn-abrir" type="button" class="tpv-btn" hidden>🔓 Abrir caja</button>
         <button id="tpv-btn-movimiento" type="button" class="tpv-btn tpv-btn-suave" hidden>💶 Movimiento</button>
         <button id="tpv-btn-cerrar" type="button" class="tpv-btn tpv-btn-suave" hidden>🔒 Cerrar caja</button>
         <button id="tpv-btn-salir" type="button" class="tpv-btn tpv-btn-suave">🚪 Salir</button>
       </div>
     </header>
+
+    <div id="tpv-error-global" class="tpv-error-global" hidden></div>
 
     <main class="tpv-main">
       <section class="tpv-catalogo-panel">
@@ -209,6 +212,6 @@
 
   <div id="tpv-toast" class="tpv-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="tpv.js?v=2"></script>
+  <script src="tpv.js?v=3"></script>
 </body>
 </html>

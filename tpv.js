@@ -135,6 +135,24 @@
     return res.json();
   }
 
+  function mostrarErrorGlobal(texto) {
+    const caja = $('tpv-error-global');
+    if (!caja) return;
+    caja.innerHTML = '<span>' + esc(texto) + '</span><button type="button">Reintentar</button>';
+    caja.hidden = false;
+    const boton = caja.querySelector('button');
+    if (boton) boton.addEventListener('click', function () { window.location.reload(); });
+  }
+
+  function mostrarErrorCatalogo(error) {
+    const cont = $('tpv-productos');
+    if (!cont) return;
+    const detalle = error && error.message ? error.message : 'Error desconocido';
+    cont.innerHTML = '<div class="tpv-vacio tpv-error-vacio">No se pudieron cargar los productos.<small>' + esc(detalle) + '</small><button type="button">Reintentar</button></div>';
+    const boton = cont.querySelector('button');
+    if (boton) boton.addEventListener('click', function () { window.location.reload(); });
+  }
+
   /* ---------- Configuración y catálogo ---------- */
 
   async function cargarConfig() {
@@ -348,6 +366,7 @@
       pill.textContent = abrir ? 'Caja abierta' : 'Caja cerrada';
       pill.className = 'tpv-pill ' + (abrir ? 'tpv-pill-abierta' : 'tpv-pill-cerrada');
     }
+    $('tpv-btn-abrir').hidden = abrir;
     $('tpv-btn-movimiento').hidden = !abrir;
     $('tpv-btn-cerrar').hidden = !abrir;
     $('tpv-btn-movimiento').disabled = !abrir;
@@ -918,6 +937,7 @@
     $('tpv-btn-vaciar').addEventListener('click', vaciarCarrito);
     $('tpv-btn-cobrar').addEventListener('click', abrirCobro);
     $('tpv-btn-abrir-caja').addEventListener('click', abrirCaja);
+    $('tpv-btn-abrir').addEventListener('click', abrirModalCaja);
 
     $('tpv-btn-movimiento').addEventListener('click', abrirMovimiento);
     $('tpv-btn-cerrar').addEventListener('click', abrirCierre);
@@ -994,11 +1014,35 @@
 
     try {
       await cargarConfig();
-      renderServicios();
-      await cargarProductos();
+    } catch (e) {
+      if (e && (e.message === 'SESION_CADUCADA' || e.status === 401)) {
+        manejarError(e);
+        return;
+      }
+    }
+
+    renderServicios();
+
+    try {
       await cargarSesion();
     } catch (e) {
-      manejarError(e);
+      console.error('TPV · error al cargar la caja:', e);
+      if (e && (e.message === 'SESION_CADUCADA' || e.status === 401)) {
+        manejarError(e);
+        return;
+      }
+      mostrarErrorGlobal('No se pudo cargar la caja: ' + (e && e.message ? e.message : 'error') + '. Si la sesión es antigua, pulsa Salir y vuelve a entrar.');
+    }
+
+    try {
+      await cargarProductos();
+    } catch (e) {
+      console.error('TPV · error al cargar los productos:', e);
+      if (e && (e.message === 'SESION_CADUCADA' || e.status === 401)) {
+        manejarError(e);
+        return;
+      }
+      mostrarErrorCatalogo(e);
     }
   }
 
