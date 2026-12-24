@@ -5,6 +5,8 @@ Disallow: /admin
 Disallow: /admin.html
 Disallow: /cocina
 Disallow: /cocina.html
+Disallow: /tpv
+Disallow: /tpv.html
 Disallow: /supabase/
 
 Sitemap: https://pizzeriahermanosrivas.com/sitemap.xml

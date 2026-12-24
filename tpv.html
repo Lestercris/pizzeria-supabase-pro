@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#c0392b">
+  <title>TPV · Pizzería Hermanos Rivas</title>
+  <script src="auth.js?v=2"></script>
+  <link rel="stylesheet" href="tpv.css?v=2">
+</head>
+<body>
+
+  <div id="tpv-cargando" class="tpv-loading">
+    <div class="tpv-loading-logo">🍕</div>
+    <p>Cargando TPV...</p>
+  </div>
+
+  <div id="tpv-app" class="tpv-app" hidden>
+    <header class="tpv-header">
+      <div class="tpv-brand">
+        <span class="tpv-brand-icon" aria-hidden="true">🍕</span>
+        <div>
+          <strong>TPV</strong>
+          <small>Pizzería Hermanos Rivas</small>
+        </div>
+      </div>
+
+      <div class="tpv-header-centro">
+        <span id="tpv-caja-pill" class="tpv-pill tpv-pill-cerrada">Caja cerrada</span>
+        <span id="tpv-caja-resumen" class="tpv-caja-resumen"></span>
+      </div>
+
+      <div class="tpv-header-derecha">
+        <span id="tpv-usuario" class="tpv-usuario"></span>
+        <button id="tpv-btn-movimiento" type="button" class="tpv-btn tpv-btn-suave" hidden>💶 Movimiento</button>
+        <button id="tpv-btn-cerrar" type="button" class="tpv-btn tpv-btn-suave" hidden>🔒 Cerrar caja</button>
+        <button id="tpv-btn-salir" type="button" class="tpv-btn tpv-btn-suave">🚪 Salir</button>
+      </div>
+    </header>
+
+    <main class="tpv-main">
+      <section class="tpv-catalogo-panel">
+        <div class="tpv-servicio-zona">
+          <div class="tpv-servicio-titulo">
+            <span class="tpv-label">Servicio</span>
+            <div id="tpv-servicios" class="tpv-servicios"></div>
+          </div>
+          <div id="tpv-campos-servicio" class="tpv-campos-servicio"></div>
+        </div>
+
+        <div class="tpv-buscador-fila">
+          <input id="tpv-buscar" type="search" placeholder="Buscar producto..." autocomplete="off" aria-label="Buscar producto">
+          <button id="tpv-btn-refrescar" type="button" class="tpv-btn tpv-btn-icono" title="Actualizar catálogo" aria-label="Actualizar catálogo">🔄</button>
+        </div>
+
+        <div id="tpv-categorias" class="tpv-categorias" aria-label="Categorías"></div>
+        <div id="tpv-productos" class="tpv-productos" aria-live="polite"></div>
+      </section>
+
+      <aside class="tpv-ticket-panel" aria-label="Ticket actual">
+        <div class="tpv-ticket-head">
+          <h2>Ticket</h2>
+          <button id="tpv-btn-vaciar" type="button" class="tpv-btn-mini">Vaciar</button>
+        </div>
+
+        <div id="tpv-ticket-items" class="tpv-ticket-items">
+          <p class="tpv-ticket-vacio">Añade productos para empezar.</p>
+        </div>
+
+        <div class="tpv-totales">
+          <span>Total</span>
+          <strong id="tpv-total">0,00 €</strong>
+        </div>
+
+        <button id="tpv-btn-cobrar" type="button" class="tpv-btn-cobrar" disabled>💳 Cobrar</button>
+        <p id="tpv-ticket-ayuda" class="tpv-ayuda">Elige el servicio y pulsa un producto.</p>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Abrir caja -->
+  <div id="tpv-modal-caja" class="tpv-modal" hidden>
+    <div class="tpv-modal-box tpv-modal-box-pequena" role="dialog" aria-modal="true" aria-labelledby="tpv-caja-titulo">
+      <div class="tpv-modal-head">
+        <div>
+          <p class="tpv-kicker">Apertura</p>
+          <h2 id="tpv-caja-titulo">Abrir caja</h2>
+        </div>
+      </div>
+      <p class="tpv-modal-texto">Introduce el dinero que dejas como fondo al inicio del turno. Solo puede haber una caja abierta.</p>
+      <label class="tpv-campo">Fondo inicial (€)
+        <input id="tpv-fondo-inicial" type="number" min="0" step="0.01" inputmode="decimal" value="0">
+      </label>
+      <label class="tpv-campo">Notas (opcional)
+        <input id="tpv-notas-caja" type="text" maxlength="200" placeholder="Ej.: turno de mañana">
+      </label>
+      <p id="tpv-caja-error" class="tpv-error" hidden></p>
+      <button id="tpv-btn-abrir-caja" type="button" class="tpv-btn-principal">Abrir caja</button>
+      <button id="tpv-salir-caja" type="button" class="tpv-salir-caja">Salir del TPV</button>
+    </div>
+  </div>
+
+  <!-- Cobro -->
+  <div id="tpv-modal-pago" class="tpv-modal" hidden>
+    <div class="tpv-modal-box" role="dialog" aria-modal="true" aria-labelledby="tpv-pago-titulo">
+      <div class="tpv-modal-head">
+        <div>
+          <p class="tpv-kicker">Cobro</p>
+          <h2 id="tpv-pago-titulo">Cobrar</h2>
+        </div>
+        <button type="button" class="tpv-cerrar" id="tpv-cerrar-pago" aria-label="Cerrar">×</button>
+      </div>
+
+      <div class="tpv-pago-total">
+        <span>Total a cobrar</span>
+        <strong id="tpv-pago-total">0,00 €</strong>
+      </div>
+
+      <div id="tpv-pago-metodos" class="tpv-pago-metodos"></div>
+      <div id="tpv-pago-lineas" class="tpv-pago-lineas"></div>
+
+      <div class="tpv-pago-resumen">
+        <div><span>Restante</span><strong id="tpv-pago-restante">0,00 €</strong></div>
+        <div><span>Cambio</span><strong id="tpv-pago-cambio">0,00 €</strong></div>
+      </div>
+
+      <p id="tpv-pago-error" class="tpv-error" hidden></p>
+      <button id="tpv-btn-confirmar-pago" type="button" class="tpv-btn-principal" disabled>Confirmar cobro</button>
+    </div>
+  </div>
+
+  <!-- Ticket creado -->
+  <div id="tpv-modal-ticket" class="tpv-modal" hidden>
+    <div class="tpv-modal-box" role="dialog" aria-modal="true" aria-labelledby="tpv-ticket-titulo">
+      <div class="tpv-modal-head">
+        <div>
+          <p class="tpv-kicker">Venta guardada</p>
+          <h2 id="tpv-ticket-titulo">Ticket</h2>
+        </div>
+        <button type="button" class="tpv-cerrar" id="tpv-cerrar-ticket" aria-label="Cerrar">×</button>
+      </div>
+      <div id="tpv-ticket-preview" class="tpv-ticket-preview"></div>
+      <div class="tpv-modal-acciones">
+        <button id="tpv-btn-imprimir-ticket" type="button" class="tpv-btn tpv-btn-suave">🖨️ Imprimir ticket</button>
+        <button id="tpv-btn-nueva-venta" type="button" class="tpv-btn-principal">Nueva venta</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Movimiento de caja -->
+  <div id="tpv-modal-movimiento" class="tpv-modal" hidden>
+    <div class="tpv-modal-box tpv-modal-box-pequena" role="dialog" aria-modal="true" aria-labelledby="tpv-movimiento-titulo">
+      <div class="tpv-modal-head">
+        <div>
+          <p class="tpv-kicker">Caja</p>
+          <h2 id="tpv-movimiento-titulo">Movimiento de efectivo</h2>
+        </div>
+        <button type="button" class="tpv-cerrar" id="tpv-cerrar-movimiento" aria-label="Cerrar">×</button>
+      </div>
+      <label class="tpv-campo">Tipo
+        <select id="tpv-movimiento-tipo">
+          <option value="ingreso">Ingreso</option>
+          <option value="retiro">Retiro</option>
+        </select>
+      </label>
+      <label class="tpv-campo">Importe (€)
+        <input id="tpv-movimiento-importe" type="number" min="0.01" step="0.01" inputmode="decimal">
+      </label>
+      <label class="tpv-campo">Motivo
+        <input id="tpv-movimiento-motivo" type="text" maxlength="200" placeholder="Ej.: cambio para el turno">
+      </label>
+      <p id="tpv-movimiento-error" class="tpv-error" hidden></p>
+      <button id="tpv-btn-guardar-movimiento" type="button" class="tpv-btn-principal">Guardar movimiento</button>
+    </div>
+  </div>
+
+  <!-- Cierre de caja -->
+  <div id="tpv-modal-cierre" class="tpv-modal" hidden>
+    <div class="tpv-modal-box" role="dialog" aria-modal="true" aria-labelledby="tpv-cierre-titulo">
+      <div class="tpv-modal-head">
+        <div>
+          <p class="tpv-kicker">Fin de turno</p>
+          <h2 id="tpv-cierre-titulo">Cerrar caja</h2>
+        </div>
+        <button type="button" class="tpv-cerrar" id="tpv-cerrar-cierre" aria-label="Cerrar">×</button>
+      </div>
+      <div id="tpv-cierre-cuerpo"></div>
+      <div id="tpv-cierre-formulario">
+        <label class="tpv-campo">Efectivo contado (€)
+          <input id="tpv-cierre-contado" type="number" min="0" step="0.01" inputmode="decimal">
+        </label>
+        <label class="tpv-campo">Notas de cierre (opcional)
+          <input id="tpv-cierre-notas" type="text" maxlength="200">
+        </label>
+        <div class="tpv-cierre-diferencia">
+          <span>Diferencia</span>
+          <strong id="tpv-cierre-diferencia">—</strong>
+        </div>
+        <p id="tpv-cierre-error" class="tpv-error" hidden></p>
+        <button id="tpv-btn-confirmar-cierre" type="button" class="tpv-btn-principal">Confirmar cierre</button>
+      </div>
+      <div id="tpv-cierre-resultado" class="tpv-modal-acciones" hidden>
+        <button id="tpv-btn-imprimir-cierre" type="button" class="tpv-btn tpv-btn-suave">🖨️ Imprimir cierre</button>
+        <button id="tpv-btn-nueva-caja" type="button" class="tpv-btn-principal">Abrir nueva caja</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tpv-toast" class="tpv-toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="tpv.js?v=2"></script>
+</body>
+</html>

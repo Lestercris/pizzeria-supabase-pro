@@ -1,0 +1,843 @@
+-- ============================================================
+-- TPV · Fase 1 (solo online)
+--
+-- Módulo aislado de la web y de pedidos:
+--   - Caja: abrir, movimientos y cerrar.
+--   - Ventas: productos, pagos, ticket.
+--   - Cocina: lectura de comandas del TPV y estado.
+--
+-- No modifica pedidos, reseñas, contacto ni la tabla productos.
+-- El TPV lee productos (precio completo) y guarda una copia del
+-- nombre y del precio en cada línea de venta.
+--
+-- Ejecutar en Supabase → SQL Editor.
+-- ============================================================
+
+begin;
+
+-- ------------------------------------------------------------
+-- 1. Roles del TPV
+--    super_admin / admin: todo el TPV
+--    cajero: vende y maneja su caja
+--    cocina: solo lee comandas del TPV y cambia su estado
+-- ------------------------------------------------------------
+
+create or replace function public.tpv_rol_actual()
+returns text
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select lower(btrim(coalesce((
+    select p.rol
+    from public.perfiles p
+    where lower(btrim(p.email)) = lower(btrim(coalesce(auth.jwt() ->> 'email', '')))
+    limit 1
+  ), 'anon')));
+$$;
+
+create or replace function public.tpv_es_staff()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select public.tpv_rol_actual() in ('super_admin', 'admin', 'cajero');
+$$;
+
+create or replace function public.tpv_es_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select public.tpv_rol_actual() in ('super_admin', 'admin');
+$$;
+
+create or replace function public.tpv_es_cocina()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select public.tpv_rol_actual() in ('super_admin', 'admin', 'cocina');
+$$;
+
+revoke all on function public.tpv_rol_actual() from public;
+revoke all on function public.tpv_es_staff() from public;
+revoke all on function public.tpv_es_admin() from public;
+revoke all on function public.tpv_es_cocina() from public;
+grant execute on function public.tpv_rol_actual() to authenticated;
+grant execute on function public.tpv_es_staff() to authenticated;
+grant execute on function public.tpv_es_admin() to authenticated;
+grant execute on function public.tpv_es_cocina() to authenticated;
+
+-- ------------------------------------------------------------
+-- 2. Configuración (por defecto; la pantalla de administración
+--    de esta configuración llegará en la Fase 2)
+-- ------------------------------------------------------------
+
+create table if not exists public.tpv_config (
+  clave text primary key,
+  valor jsonb not null default '{}'::jsonb,
+  actualizado_por uuid references auth.users(id) on delete set null,
+  actualizado_at timestamptz not null default now()
+);
+
+insert into public.tpv_config (clave, valor)
+values (
+  'general',
+  jsonb_build_object(
+    'caja', 'principal',
+    'servicios', jsonb_build_array('barra', 'recoger', 'mesa', 'reparto'),
+    'metodos_pago', jsonb_build_array('efectivo', 'tarjeta', 'bizum', 'transferencia', 'vale', 'invitacion'),
+    'impresion_automatica', false,
+    'moneda', 'EUR'
+  )
+)
+on conflict (clave) do nothing;
+
+-- ------------------------------------------------------------
+-- 3. Caja
+-- ------------------------------------------------------------
+
+create table if not exists public.tpv_sesiones (
+  id uuid primary key default gen_random_uuid(),
+  caja text not null default 'principal',
+  estado text not null default 'abierta' check (estado in ('abierta', 'cerrada')),
+  abierta_por uuid references auth.users(id) on delete set null,
+  abierta_por_email text,
+  fondo_inicial numeric(10,2) not null default 0 check (fondo_inicial >= 0),
+  abierta_at timestamptz not null default now(),
+  cerrada_por uuid references auth.users(id) on delete set null,
+  cerrada_por_email text,
+  cerrada_at timestamptz,
+  efectivo_esperado numeric(12,2),
+  efectivo_contado numeric(12,2),
+  diferencia numeric(12,2),
+  notas text,
+  notas_cierre text
+);
+
+create unique index if not exists tpv_sesiones_una_abierta
+  on public.tpv_sesiones (caja)
+  where estado = 'abierta';
+
+create table if not exists public.tpv_movimientos_caja (
+  id uuid primary key default gen_random_uuid(),
+  sesion_id uuid not null references public.tpv_sesiones(id) on delete restrict,
+  tipo text not null check (tipo in ('ingreso', 'retiro', 'ajuste')),
+  importe numeric(10,2) not null check (importe > 0),
+  motivo text not null,
+  usuario_id uuid references auth.users(id) on delete set null,
+  usuario_email text,
+  fecha timestamptz not null default now()
+);
+
+-- ------------------------------------------------------------
+-- 4. Ventas, líneas y pagos
+-- ------------------------------------------------------------
+
+create table if not exists public.tpv_ventas (
+  id uuid primary key default gen_random_uuid(),
+  sesion_id uuid not null references public.tpv_sesiones(id) on delete restrict,
+  numero bigint generated by default as identity,
+  fecha timestamptz not null default now(),
+  servicio text not null default 'barra' check (servicio in ('barra', 'recoger', 'mesa', 'reparto')),
+  mesa text,
+  cliente_nombre text,
+  cliente_telefono text,
+  direccion text,
+  notas text,
+  subtotal numeric(10,2) not null default 0,
+  total numeric(10,2) not null default 0,
+  estado text not null default 'pagada' check (estado in ('pagada', 'anulada')),
+  estado_cocina text not null default 'pendiente' check (estado_cocina in ('pendiente', 'en_preparacion', 'listo', 'entregado')),
+  usuario_id uuid references auth.users(id) on delete set null,
+  usuario_email text,
+  idempotency_key text,
+  origen text not null default 'tpv',
+  constraint tpv_ventas_numero_key unique (numero),
+  constraint tpv_ventas_idempotency_key unique (idempotency_key)
+);
+
+create table if not exists public.tpv_venta_items (
+  id uuid primary key default gen_random_uuid(),
+  venta_id uuid not null references public.tpv_ventas(id) on delete cascade,
+  producto_id text,
+  producto_nombre text not null,
+  precio_unitario numeric(10,2) not null,
+  cantidad integer not null check (cantidad > 0),
+  subtotal numeric(10,2) not null,
+  notas text
+);
+
+create table if not exists public.tpv_pagos (
+  id uuid primary key default gen_random_uuid(),
+  venta_id uuid not null references public.tpv_ventas(id) on delete cascade,
+  metodo text not null check (metodo in ('efectivo', 'tarjeta', 'bizum', 'transferencia', 'vale', 'invitacion', 'otro')),
+  importe numeric(10,2) not null check (importe > 0),
+  recibido numeric(10,2),
+  cambio numeric(10,2),
+  referencia text,
+  fecha timestamptz not null default now()
+);
+
+-- ------------------------------------------------------------
+-- 5. Auditoría
+-- ------------------------------------------------------------
+
+create table if not exists public.tpv_auditoria (
+  id bigint generated by default as identity primary key,
+  fecha timestamptz not null default now(),
+  usuario_id uuid references auth.users(id) on delete set null,
+  usuario_email text,
+  accion text not null,
+  venta_id uuid,
+  sesion_id uuid,
+  detalle jsonb
+);
+
+-- ------------------------------------------------------------
+-- 6. Permisos de lectura y RLS
+--    Las escrituras se hacen solo mediante las funciones RPC.
+-- ------------------------------------------------------------
+
+alter table public.tpv_config enable row level security;
+alter table public.tpv_sesiones enable row level security;
+alter table public.tpv_movimientos_caja enable row level security;
+alter table public.tpv_ventas enable row level security;
+alter table public.tpv_venta_items enable row level security;
+alter table public.tpv_pagos enable row level security;
+alter table public.tpv_auditoria enable row level security;
+
+revoke all on table public.tpv_config from anon, authenticated;
+revoke all on table public.tpv_sesiones from anon, authenticated;
+revoke all on table public.tpv_movimientos_caja from anon, authenticated;
+revoke all on table public.tpv_ventas from anon, authenticated;
+revoke all on table public.tpv_venta_items from anon, authenticated;
+revoke all on table public.tpv_pagos from anon, authenticated;
+revoke all on table public.tpv_auditoria from anon, authenticated;
+
+grant select on table public.tpv_config to authenticated;
+grant select on table public.tpv_sesiones to authenticated;
+grant select on table public.tpv_movimientos_caja to authenticated;
+grant select on table public.tpv_ventas to authenticated;
+grant select on table public.tpv_venta_items to authenticated;
+grant select on table public.tpv_pagos to authenticated;
+grant select on table public.tpv_auditoria to authenticated;
+
+drop policy if exists "tpv_config_staff_lectura" on public.tpv_config;
+create policy "tpv_config_staff_lectura"
+  on public.tpv_config for select to authenticated
+  using (public.tpv_es_staff());
+
+drop policy if exists "tpv_sesiones_staff_lectura" on public.tpv_sesiones;
+create policy "tpv_sesiones_staff_lectura"
+  on public.tpv_sesiones for select to authenticated
+  using (public.tpv_es_staff());
+
+drop policy if exists "tpv_movimientos_staff_lectura" on public.tpv_movimientos_caja;
+create policy "tpv_movimientos_staff_lectura"
+  on public.tpv_movimientos_caja for select to authenticated
+  using (public.tpv_es_staff());
+
+drop policy if exists "tpv_ventas_staff_lectura" on public.tpv_ventas;
+create policy "tpv_ventas_staff_lectura"
+  on public.tpv_ventas for select to authenticated
+  using (public.tpv_es_staff());
+
+drop policy if exists "tpv_items_staff_lectura" on public.tpv_venta_items;
+create policy "tpv_items_staff_lectura"
+  on public.tpv_venta_items for select to authenticated
+  using (public.tpv_es_staff());
+
+drop policy if exists "tpv_pagos_staff_lectura" on public.tpv_pagos;
+create policy "tpv_pagos_staff_lectura"
+  on public.tpv_pagos for select to authenticated
+  using (public.tpv_es_staff());
+
+drop policy if exists "tpv_auditoria_admin_lectura" on public.tpv_auditoria;
+create policy "tpv_auditoria_admin_lectura"
+  on public.tpv_auditoria for select to authenticated
+  using (public.tpv_es_admin());
+
+-- El personal autenticado conserva la lectura del catálogo completo
+-- (con precios visibles para el TPV, aunque estén ocultos en la web).
+grant select on table public.productos to authenticated;
+
+-- ------------------------------------------------------------
+-- 7. Caja: abrir, movimiento, resumen y cerrar
+-- ------------------------------------------------------------
+
+create or replace function public.tpv_abrir_sesion(
+  p_fondo_inicial numeric,
+  p_notas text default null
+) returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_sesion public.tpv_sesiones%rowtype;
+  v_email text := coalesce(auth.jwt() ->> 'email', '');
+begin
+  if not public.tpv_es_staff() then
+    raise exception 'No autorizado para abrir caja.' using errcode = '42501';
+  end if;
+
+  if p_fondo_inicial is null or p_fondo_inicial < 0 then
+    raise exception 'El fondo inicial no es válido.';
+  end if;
+
+  if exists (select 1 from public.tpv_sesiones where caja = 'principal' and estado = 'abierta') then
+    raise exception 'Ya hay una caja abierta.';
+  end if;
+
+  insert into public.tpv_sesiones (caja, abierta_por, abierta_por_email, fondo_inicial, notas)
+  values ('principal', auth.uid(), v_email, round(p_fondo_inicial, 2), nullif(btrim(coalesce(p_notas, '')), ''))
+  returning * into v_sesion;
+
+  insert into public.tpv_auditoria (usuario_id, usuario_email, accion, sesion_id, detalle)
+  values (auth.uid(), v_email, 'abrir_caja', v_sesion.id, jsonb_build_object('fondo_inicial', v_sesion.fondo_inicial));
+
+  return jsonb_build_object('sesion', to_jsonb(v_sesion));
+end;
+$$;
+
+create or replace function public.tpv_registrar_movimiento(
+  p_sesion_id uuid,
+  p_tipo text,
+  p_importe numeric,
+  p_motivo text
+) returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_sesion public.tpv_sesiones%rowtype;
+  v_movimiento public.tpv_movimientos_caja%rowtype;
+  v_email text := coalesce(auth.jwt() ->> 'email', '');
+  v_tipo text := lower(btrim(coalesce(p_tipo, '')));
+  v_motivo text := nullif(btrim(coalesce(p_motivo, '')), '');
+begin
+  if not public.tpv_es_staff() then
+    raise exception 'No autorizado para mover caja.' using errcode = '42501';
+  end if;
+
+  if v_tipo not in ('ingreso', 'retiro', 'ajuste') then
+    raise exception 'Tipo de movimiento no válido.';
+  end if;
+  if p_importe is null or p_importe <= 0 then
+    raise exception 'El importe debe ser mayor que 0.';
+  end if;
+  if v_motivo is null then
+    raise exception 'Indica el motivo del movimiento.';
+  end if;
+
+  select * into v_sesion
+  from public.tpv_sesiones
+  where id = p_sesion_id
+  for update;
+
+  if not found then
+    raise exception 'La caja no existe.';
+  end if;
+  if v_sesion.estado <> 'abierta' then
+    raise exception 'La caja no está abierta.';
+  end if;
+
+  insert into public.tpv_movimientos_caja (sesion_id, tipo, importe, motivo, usuario_id, usuario_email)
+  values (v_sesion.id, v_tipo, round(p_importe, 2), v_motivo, auth.uid(), v_email)
+  returning * into v_movimiento;
+
+  insert into public.tpv_auditoria (usuario_id, usuario_email, accion, sesion_id, detalle)
+  values (auth.uid(), v_email, 'movimiento_caja', v_sesion.id, jsonb_build_object('tipo', v_tipo, 'importe', v_movimiento.importe, 'motivo', v_motivo));
+
+  return jsonb_build_object('movimiento', to_jsonb(v_movimiento));
+end;
+$$;
+
+create or replace function public.tpv_resumen_sesion(p_sesion_id uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_sesion public.tpv_sesiones%rowtype;
+  v_total_ventas numeric := 0;
+  v_num_ventas bigint := 0;
+  v_efectivo_ventas numeric := 0;
+  v_neto_movimientos numeric := 0;
+  v_esperado numeric := 0;
+  v_metodos jsonb := '{}'::jsonb;
+begin
+  if not public.tpv_es_staff() then
+    raise exception 'No autorizado para ver la caja.' using errcode = '42501';
+  end if;
+
+  select * into v_sesion from public.tpv_sesiones where id = p_sesion_id;
+  if not found then
+    raise exception 'La sesión de caja no existe.';
+  end if;
+
+  select coalesce(sum(total), 0), count(*)
+  into v_total_ventas, v_num_ventas
+  from public.tpv_ventas
+  where sesion_id = p_sesion_id and estado = 'pagada';
+
+  select coalesce(sum(p.importe), 0)
+  into v_efectivo_ventas
+  from public.tpv_pagos p
+  join public.tpv_ventas v on v.id = p.venta_id
+  where v.sesion_id = p_sesion_id
+    and v.estado = 'pagada'
+    and p.metodo = 'efectivo';
+
+  select coalesce(sum(case when tipo = 'retiro' then -importe else importe end), 0)
+  into v_neto_movimientos
+  from public.tpv_movimientos_caja
+  where sesion_id = p_sesion_id;
+
+  v_esperado := round(v_sesion.fondo_inicial + v_efectivo_ventas + v_neto_movimientos, 2);
+
+  select coalesce(jsonb_object_agg(metodo, total), '{}'::jsonb)
+  into v_metodos
+  from (
+    select p.metodo, round(sum(p.importe), 2) as total
+    from public.tpv_pagos p
+    join public.tpv_ventas v on v.id = p.venta_id
+    where v.sesion_id = p_sesion_id and v.estado = 'pagada'
+    group by p.metodo
+  ) s;
+
+  return jsonb_build_object(
+    'sesion_id', v_sesion.id,
+    'estado', v_sesion.estado,
+    'fondo_inicial', v_sesion.fondo_inicial,
+    'ventas_total', round(v_total_ventas, 2),
+    'ventas_numero', v_num_ventas,
+    'efectivo_ventas', round(v_efectivo_ventas, 2),
+    'movimientos_neto', round(v_neto_movimientos, 2),
+    'efectivo_esperado', v_esperado,
+    'efectivo_contado', v_sesion.efectivo_contado,
+    'diferencia', v_sesion.diferencia,
+    'metodos', v_metodos,
+    'abierta_at', v_sesion.abierta_at,
+    'cerrada_at', v_sesion.cerrada_at
+  );
+end;
+$$;
+
+create or replace function public.tpv_cerrar_sesion(
+  p_sesion_id uuid,
+  p_efectivo_contado numeric,
+  p_notas text default null
+) returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_sesion public.tpv_sesiones%rowtype;
+  v_resumen jsonb;
+  v_esperado numeric;
+  v_diferencia numeric;
+  v_email text := coalesce(auth.jwt() ->> 'email', '');
+begin
+  if not public.tpv_es_staff() then
+    raise exception 'No autorizado para cerrar caja.' using errcode = '42501';
+  end if;
+
+  if p_efectivo_contado is null or p_efectivo_contado < 0 then
+    raise exception 'El efectivo contado no es válido.';
+  end if;
+
+  select * into v_sesion
+  from public.tpv_sesiones
+  where id = p_sesion_id
+  for update;
+
+  if not found then
+    raise exception 'La sesión de caja no existe.';
+  end if;
+  if v_sesion.estado <> 'abierta' then
+    raise exception 'La caja ya está cerrada.';
+  end if;
+
+  v_resumen := public.tpv_resumen_sesion(p_sesion_id);
+  v_esperado := (v_resumen ->> 'efectivo_esperado')::numeric;
+  v_diferencia := round(p_efectivo_contado - v_esperado, 2);
+
+  update public.tpv_sesiones
+  set estado = 'cerrada',
+      cerrada_por = auth.uid(),
+      cerrada_por_email = v_email,
+      cerrada_at = now(),
+      efectivo_esperado = v_esperado,
+      efectivo_contado = round(p_efectivo_contado, 2),
+      diferencia = v_diferencia,
+      notas_cierre = nullif(btrim(coalesce(p_notas, '')), '')
+  where id = p_sesion_id
+  returning * into v_sesion;
+
+  insert into public.tpv_auditoria (usuario_id, usuario_email, accion, sesion_id, detalle)
+  values (auth.uid(), v_email, 'cerrar_caja', p_sesion_id, jsonb_build_object(
+    'esperado', v_esperado,
+    'contado', v_sesion.efectivo_contado,
+    'diferencia', v_diferencia
+  ));
+
+  return jsonb_build_object('sesion', to_jsonb(v_sesion), 'resumen', v_resumen, 'diferencia', v_diferencia);
+end;
+$$;
+
+-- ------------------------------------------------------------
+-- 8. Crear venta (una sola transacción)
+--    El precio y el total se calculan aquí, nunca se confía en
+--    el total que envía el navegador.
+-- ------------------------------------------------------------
+
+create or replace function public.tpv_crear_venta(
+  p_servicio text,
+  p_items jsonb,
+  p_pagos jsonb,
+  p_cliente_nombre text default null,
+  p_cliente_telefono text default null,
+  p_direccion text default null,
+  p_mesa text default null,
+  p_notas text default null,
+  p_idempotency_key text default null
+) returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_sesion public.tpv_sesiones%rowtype;
+  v_venta public.tpv_ventas%rowtype;
+  v_existente public.tpv_ventas%rowtype;
+  v_producto record;
+  v_item jsonb;
+  v_pago jsonb;
+  v_servicio text := lower(btrim(coalesce(p_servicio, '')));
+  v_idem text := nullif(btrim(coalesce(p_idempotency_key, '')), '');
+  v_email text := coalesce(auth.jwt() ->> 'email', '');
+  v_producto_id text;
+  v_cantidad integer;
+  v_precio numeric;
+  v_subtotal numeric;
+  v_total numeric := 0;
+  v_total_pagos numeric := 0;
+  v_metodo text;
+  v_importe numeric;
+  v_recibido numeric;
+  v_cambio numeric;
+  v_items_guardados jsonb := '[]'::jsonb;
+  v_pagos_guardados jsonb := '[]'::jsonb;
+begin
+  if not public.tpv_es_staff() then
+    raise exception 'No autorizado para vender.' using errcode = '42501';
+  end if;
+
+  -- Reintento de una venta ya creada (idempotencia).
+  if v_idem is not null then
+    select * into v_existente from public.tpv_ventas where idempotency_key = v_idem;
+    if found then
+      return jsonb_build_object(
+        'venta', to_jsonb(v_existente),
+        'items', coalesce((
+          select jsonb_agg(jsonb_build_object(
+            'producto_id', i.producto_id,
+            'producto_nombre', i.producto_nombre,
+            'precio_unitario', i.precio_unitario,
+            'cantidad', i.cantidad,
+            'subtotal', i.subtotal,
+            'notas', i.notas
+          ))
+          from public.tpv_venta_items i
+          where i.venta_id = v_existente.id
+        ), '[]'::jsonb),
+        'pagos', coalesce((
+          select jsonb_agg(jsonb_build_object(
+            'metodo', p.metodo,
+            'importe', p.importe,
+            'recibido', p.recibido,
+            'cambio', p.cambio,
+            'referencia', p.referencia
+          ))
+          from public.tpv_pagos p
+          where p.venta_id = v_existente.id
+        ), '[]'::jsonb)
+      );
+    end if;
+  end if;
+
+  if v_servicio not in ('barra', 'recoger', 'mesa', 'reparto') then
+    raise exception 'Servicio no válido.';
+  end if;
+  if v_servicio = 'mesa' and nullif(btrim(coalesce(p_mesa, '')), '') is null then
+    raise exception 'Indica el número de mesa.';
+  end if;
+  if v_servicio = 'reparto' and nullif(btrim(coalesce(p_direccion, '')), '') is null then
+    raise exception 'Indica la dirección de reparto.';
+  end if;
+
+  if p_items is null or jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) = 0 then
+    raise exception 'La venta no tiene productos.';
+  end if;
+  if p_pagos is null or jsonb_typeof(p_pagos) <> 'array' or jsonb_array_length(p_pagos) = 0 then
+    raise exception 'La venta no tiene pagos.';
+  end if;
+
+  select * into v_sesion
+  from public.tpv_sesiones
+  where caja = 'principal' and estado = 'abierta'
+  order by abierta_at desc
+  limit 1
+  for update;
+
+  if not found then
+    raise exception 'No hay una caja abierta.';
+  end if;
+
+  -- Calcular líneas con el precio actual del catálogo.
+  for v_item in select value from jsonb_array_elements(p_items) loop
+    v_producto_id := nullif(btrim(coalesce(v_item ->> 'producto_id', '')), '');
+    v_cantidad := coalesce(nullif(v_item ->> 'cantidad', '')::integer, 0);
+
+    if v_producto_id is null then
+      raise exception 'Una línea de la venta no tiene producto.';
+    end if;
+    if v_cantidad <= 0 then
+      raise exception 'La cantidad debe ser mayor que 0.';
+    end if;
+
+    select id::text as id, nombre, precio::numeric as precio, disponible
+    into v_producto
+    from public.productos
+    where id::text = v_producto_id
+    limit 1;
+
+    if not found then
+      raise exception 'El producto no existe: %', v_producto_id;
+    end if;
+    if not v_producto.disponible then
+      raise exception 'El producto no está disponible: %', v_producto_id;
+    end if;
+    if v_producto.precio is null or v_producto.precio <= 0 then
+      raise exception 'El producto no tiene un precio válido: %', v_producto.nombre;
+    end if;
+
+    v_precio := round(v_producto.precio, 2);
+    v_subtotal := round(v_precio * v_cantidad, 2);
+    v_total := v_total + v_subtotal;
+
+    v_items_guardados := v_items_guardados || jsonb_build_array(jsonb_build_object(
+      'producto_id', v_producto.id,
+      'producto_nombre', v_producto.nombre,
+      'precio_unitario', v_precio,
+      'cantidad', v_cantidad,
+      'subtotal', v_subtotal,
+      'notas', nullif(btrim(coalesce(v_item ->> 'notas', '')), '')
+    ));
+  end loop;
+
+  -- Validar pagos.
+  for v_pago in select value from jsonb_array_elements(p_pagos) loop
+    v_metodo := lower(btrim(coalesce(v_pago ->> 'metodo', '')));
+    v_importe := round(coalesce(nullif(v_pago ->> 'importe', '')::numeric, 0), 2);
+
+    if v_metodo not in ('efectivo', 'tarjeta', 'bizum', 'transferencia', 'vale', 'invitacion', 'otro') then
+      raise exception 'Método de pago no válido: %', v_metodo;
+    end if;
+    if v_importe <= 0 then
+      raise exception 'El importe de un pago debe ser mayor que 0.';
+    end if;
+
+    v_recibido := null;
+    v_cambio := null;
+    if v_metodo = 'efectivo' then
+      v_recibido := round(coalesce(nullif(v_pago ->> 'recibido', '')::numeric, v_importe), 2);
+      if v_recibido < v_importe then
+        raise exception 'El efectivo recibido es menor que el importe del pago.';
+      end if;
+      v_cambio := round(v_recibido - v_importe, 2);
+    end if;
+
+    v_total_pagos := v_total_pagos + v_importe;
+    v_pagos_guardados := v_pagos_guardados || jsonb_build_array(jsonb_build_object(
+      'metodo', v_metodo,
+      'importe', v_importe,
+      'recibido', v_recibido,
+      'cambio', v_cambio,
+      'referencia', nullif(btrim(coalesce(v_pago ->> 'referencia', '')), '')
+    ));
+  end loop;
+
+  if abs(v_total_pagos - v_total) > 0.01 then
+    raise exception 'Los pagos (%) no coinciden con el total (%).', v_total_pagos, v_total;
+  end if;
+
+  insert into public.tpv_ventas (
+    sesion_id, servicio, mesa, cliente_nombre, cliente_telefono, direccion,
+    notas, subtotal, total, usuario_id, usuario_email, idempotency_key
+  ) values (
+    v_sesion.id, v_servicio, nullif(btrim(coalesce(p_mesa, '')), ''),
+    nullif(btrim(coalesce(p_cliente_nombre, '')), ''),
+    nullif(btrim(coalesce(p_cliente_telefono, '')), ''),
+    nullif(btrim(coalesce(p_direccion, '')), ''),
+    nullif(btrim(coalesce(p_notas, '')), ''),
+    round(v_total, 2), round(v_total, 2), auth.uid(), v_email, v_idem
+  )
+  returning * into v_venta;
+
+  insert into public.tpv_venta_items (venta_id, producto_id, producto_nombre, precio_unitario, cantidad, subtotal, notas)
+  select v_venta.id, x.producto_id, x.producto_nombre, x.precio_unitario, x.cantidad, x.subtotal, x.notas
+  from jsonb_to_recordset(v_items_guardados) as x(
+    producto_id text,
+    producto_nombre text,
+    precio_unitario numeric,
+    cantidad integer,
+    subtotal numeric,
+    notas text
+  );
+
+  insert into public.tpv_pagos (venta_id, metodo, importe, recibido, cambio, referencia)
+  select v_venta.id, x.metodo, x.importe, x.recibido, x.cambio, x.referencia
+  from jsonb_to_recordset(v_pagos_guardados) as x(
+    metodo text,
+    importe numeric,
+    recibido numeric,
+    cambio numeric,
+    referencia text
+  );
+
+  insert into public.tpv_auditoria (usuario_id, usuario_email, accion, venta_id, sesion_id, detalle)
+  values (auth.uid(), v_email, 'crear_venta', v_venta.id, v_sesion.id, jsonb_build_object(
+    'servicio', v_servicio,
+    'total', v_total,
+    'numero', v_venta.numero
+  ));
+
+  return jsonb_build_object(
+    'venta', to_jsonb(v_venta),
+    'items', v_items_guardados,
+    'pagos', v_pagos_guardados
+  );
+end;
+$$;
+
+-- ------------------------------------------------------------
+-- 9. Cocina: comandas del TPV y su estado
+--    No se exponen precios ni pagos a Cocina.
+-- ------------------------------------------------------------
+
+create or replace function public.tpv_cocina_pendientes()
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_resultado jsonb;
+begin
+  if not public.tpv_es_cocina() then
+    raise exception 'No autorizado para ver las comandas del TPV.' using errcode = '42501';
+  end if;
+
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'id', v.id,
+    'numero', v.numero,
+    'fecha', v.fecha,
+    'servicio', v.servicio,
+    'mesa', v.mesa,
+    'cliente_nombre', v.cliente_nombre,
+    'notas', v.notas,
+    'estado_cocina', v.estado_cocina,
+    'items', coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'producto_nombre', i.producto_nombre,
+        'cantidad', i.cantidad,
+        'notas', i.notas
+      ) order by i.producto_nombre)
+      from public.tpv_venta_items i
+      where i.venta_id = v.id
+    ), '[]'::jsonb)
+  ) order by v.fecha asc), '[]'::jsonb)
+  into v_resultado
+  from public.tpv_ventas v
+  where v.estado = 'pagada'
+    and v.estado_cocina in ('pendiente', 'en_preparacion')
+    and v.fecha >= now() - interval '24 hours';
+
+  return v_resultado;
+end;
+$$;
+
+create or replace function public.tpv_cocina_actualizar_estado(
+  p_venta_id uuid,
+  p_estado text
+) returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_venta public.tpv_ventas%rowtype;
+  v_estado text := lower(btrim(coalesce(p_estado, '')));
+  v_email text := coalesce(auth.jwt() ->> 'email', '');
+begin
+  if not public.tpv_es_cocina() then
+    raise exception 'No autorizado para actualizar la comanda.' using errcode = '42501';
+  end if;
+
+  if v_estado not in ('pendiente', 'en_preparacion', 'listo', 'entregado') then
+    raise exception 'Estado de cocina no válido.';
+  end if;
+
+  update public.tpv_ventas
+  set estado_cocina = v_estado
+  where id = p_venta_id and estado = 'pagada'
+  returning * into v_venta;
+
+  if not found then
+    raise exception 'La comanda no existe o no está pagada.';
+  end if;
+
+  insert into public.tpv_auditoria (usuario_id, usuario_email, accion, venta_id, detalle)
+  values (auth.uid(), v_email, 'estado_cocina', p_venta_id, jsonb_build_object('estado', v_estado));
+
+  return jsonb_build_object('venta', to_jsonb(v_venta));
+end;
+$$;
+
+-- ------------------------------------------------------------
+-- 10. Permisos de ejecución de las funciones
+-- ------------------------------------------------------------
+
+revoke all on function public.tpv_abrir_sesion(numeric, text) from public;
+revoke all on function public.tpv_registrar_movimiento(uuid, text, numeric, text) from public;
+revoke all on function public.tpv_resumen_sesion(uuid) from public;
+revoke all on function public.tpv_cerrar_sesion(uuid, numeric, text) from public;
+revoke all on function public.tpv_crear_venta(text, jsonb, jsonb, text, text, text, text, text, text) from public;
+revoke all on function public.tpv_cocina_pendientes() from public;
+revoke all on function public.tpv_cocina_actualizar_estado(uuid, text) from public;
+
+grant execute on function public.tpv_abrir_sesion(numeric, text) to authenticated;
+grant execute on function public.tpv_registrar_movimiento(uuid, text, numeric, text) to authenticated;
+grant execute on function public.tpv_resumen_sesion(uuid) to authenticated;
+grant execute on function public.tpv_cerrar_sesion(uuid, numeric, text) to authenticated;
+grant execute on function public.tpv_crear_venta(text, jsonb, jsonb, text, text, text, text, text, text) to authenticated;
+grant execute on function public.tpv_cocina_pendientes() to authenticated;
+grant execute on function public.tpv_cocina_actualizar_estado(uuid, text) to authenticated;
+
+notify pgrst, 'reload schema';
+
+commit;

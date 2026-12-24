@@ -48,6 +48,7 @@
     <button onclick="mostrarSeccion('slider', event)">🖼️ Slider</button>
     <button onclick="mostrarSeccion('resenas', event)">⭐ Reseñas</button>
     <button onclick="mostrarSeccion('manual', event)">📘 Manual de uso</button>
+    <button class="admin-only" onclick="window.open('tpv.html','_blank')">🧾 Abrir TPV</button>
     
     <!-- 🔥 PESTAÑAS CRÍTICAS (Solo Súper Admin) -->
     <button class="super-admin-only" id="btn-config" onclick="mostrarSeccion('configuracion', event)" style="display:none;">⚙️ Configuración</button>
@@ -128,7 +129,7 @@
         <header class="manual-cover">
           <div class="manual-cover-top">
             <span class="manual-kicker">Guía oficial</span>
-            <span>Edición 2026 · Nº 02</span>
+            <span>Edición 2026 · Nº 03</span>
           </div>
           <div class="manual-cover-main">
             <div>
@@ -139,8 +140,8 @@
                 <button type="button" class="manual-btn manual-btn-outline" onclick="window.print()">Imprimir / PDF</button>
               </div>
               <div class="manual-meta-chips">
-                <span class="manual-chip">8 capítulos</span>
-                <span class="manual-chip">Lectura de 15 min</span>
+                <span class="manual-chip">9 capítulos</span>
+                <span class="manual-chip">Lectura de 18 min</span>
                 <span class="manual-chip">Edición 2026</span>
               </div>
             </div>
@@ -215,6 +216,11 @@
               <strong>Extras y dudas</strong>
               <small>Instalar la app, Navidad y preguntas frecuentes.</small>
             </a>
+            <a class="manual-toc-card" href="#manual-tpv">
+              <span class="manual-toc-num">09</span>
+              <strong>TPV</strong>
+              <small>Caja, ventas, cobros y comandas del TPV.</small>
+            </a>
           </div>
         </nav>
 
@@ -240,6 +246,7 @@
                     <tr><td>Pedidos</td><td>Sí</td><td>Sí</td></tr>
                     <tr><td>Slider y reseñas</td><td>Sí</td><td>Sí</td></tr>
                     <tr><td>Mensajes de contacto</td><td>Sí</td><td>Sí</td></tr>
+                    <tr><td>TPV</td><td>Sí</td><td>Sí</td></tr>
                     <tr><td>Manual de uso</td><td>Sí</td><td>Sí</td></tr>
                     <tr><td>Configuración de la web</td><td>No</td><td>Sí</td></tr>
                     <tr><td>Usuarios y permisos</td><td>No</td><td>Sí</td></tr>
@@ -605,7 +612,7 @@
               <ol class="manual-steps">
                 <li><strong>Entra en “Usuarios”</strong><p>Solo el super administrador ve esta opción en el menú.</p></li>
                 <li><strong>Rellena nombre, email y contraseña</strong><p>El email será el usuario de acceso. La contraseña debe ser segura.</p></li>
-                <li><strong>Elige el rol</strong><p>Empleado, Cocina o Administrador. El rol decide qué puede hacer.</p></li>
+                <li><strong>Elige el rol</strong><p>Empleado, Cajero, Cocina o Administrador. El rol decide qué puede hacer.</p></li>
                 <li><strong>Pulsa “Crear Usuario”</strong><p>La cuenta queda creada y aparece en la tabla de usuarios.</p></li>
               </ol>
 
@@ -615,7 +622,8 @@
                   <thead><tr><th>Rol</th><th>Para quién</th><th>Acceso</th></tr></thead>
                   <tbody>
                     <tr><td><strong>Empleado</strong></td><td>Cuentas internas que no necesitan panel.</td><td>Sin acceso al panel; se bloquea al entrar.</td></tr>
-                    <tr><td><strong>Cocina</strong></td><td>Pantalla de cocina.</td><td>Monitor de pedidos de cocina.</td></tr>
+                    <tr><td><strong>Cajero</strong></td><td>Ventas de mostrador.</td><td>Solo TPV: caja, ventas y cobros; sin panel.</td></tr>
+                    <tr><td><strong>Cocina</strong></td><td>Pantalla de cocina.</td><td>Monitor de pedidos de cocina y pestaña TPV.</td></tr>
                     <tr><td><strong>Admin</strong></td><td>Encargados del día a día.</td><td>Productos, pedidos, slider, reseñas, mensajes y manual.</td></tr>
                     <tr><td><strong>Super admin</strong></td><td>Responsable máximo.</td><td>Todo lo del Admin, más Configuración y Usuarios.</td></tr>
                   </tbody>
@@ -703,6 +711,77 @@
           <p class="manual-back"><a href="#manual-indice">↑ Volver al índice</a></p>
         </section>
 
+        <section class="manual-chapter" id="manual-tpv">
+          <div class="manual-chapter-head">
+            <span class="manual-chapter-num">09</span>
+            <div>
+              <p class="manual-kicker">Punto de venta</p>
+              <h2>TPV</h2>
+            </div>
+          </div>
+          <p class="manual-lead">El TPV sirve para vender en mostrador desde una tablet, abrir caja, cobrar y cerrar el turno. Es un módulo aparte: no se mezcla con los pedidos de la web.</p>
+          <div class="manual-grid">
+            <div>
+              <h3>Entrar al TPV</h3>
+              <ul class="manual-check">
+                <li><strong>Admin y super admin:</strong> pulsa <strong>🧾 Abrir TPV</strong> en el panel.</li>
+                <li><strong>Cajero:</strong> inicia sesión con su usuario; se abre directamente el TPV.</li>
+                <li>La caja es una sola. Si ya hay una abierta, el TPV la muestra al entrar.</li>
+              </ul>
+
+              <h3>Vender</h3>
+              <ol class="manual-steps">
+                <li><strong>Abre la caja</strong><p>Indica el fondo inicial y, si quieres, una nota del turno.</p></li>
+                <li><strong>Elige el servicio</strong><p>Barra, recoger, mesa o reparto. Añade mesa, nombre, teléfono o dirección si hace falta.</p></li>
+                <li><strong>Añade productos</strong><p>Busca o filtra por categoría y pulsa el producto. Ajusta cantidades y añade notas para cocina si hace falta.</p></li>
+                <li><strong>Cobra</strong><p>Pulsa <strong>Cobrar</strong> y añade uno o varios pagos: efectivo, tarjeta, Bizum, transferencia, vale o invitación.</p></li>
+                <li><strong>Ticket</strong><p>Guarda la venta y pulsa <strong>Imprimir ticket</strong>. El navegador abrirá la impresión; elige impresora o guarda en PDF.</p></li>
+              </ol>
+
+              <h3>Cocina</h3>
+              <p>Cada venta aparece en <strong>Cocina → pestaña TPV</strong>, separada de los pedidos web. El cocinero ve los artículos y notas, y pulsa <strong>Imprimir comanda</strong> solo si la quiere. Después puede marcar <strong>Empezar</strong> y <strong>Listo</strong>.</p>
+
+              <h3>Cerrar caja</h3>
+              <ol class="manual-steps">
+                <li><strong>Pulsa “Cerrar caja”</strong><p>El TPV muestra el fondo, las ventas en efectivo y los movimientos.</p></li>
+                <li><strong>Cuenta el efectivo</strong><p>Escribe el dinero real y el TPV calcula la diferencia.</p></li>
+                <li><strong>Confirma</strong><p>La caja queda cerrada y se puede imprimir el resumen del cierre.</p></li>
+              </ol>
+
+              <div class="manual-callout manual-callout--alert">
+                <strong>Fase 1: solo online</strong>
+                Este TPV necesita internet. Todavía no descuenta stock, no funciona sin conexión, no imprime en térmica y no emite facturas con valor fiscal. Esas fases se añaden más adelante; la facturación legal irá con un proveedor certificado.
+              </div>
+
+              <div class="manual-callout">
+                <strong>El TPV no es la web</strong>
+                Los productos se leen del catálogo actual, pero las ventas del TPV se guardan en sus propias tablas. No aparecen en la sección Pedidos de la web ni se mezclan con los pedidos online. En Cocina sí tienen una pestaña separada, solo para preparar la comanda.
+              </div>
+            </div>
+            <aside class="manual-aside">
+              <p class="manual-kicker">Antes de empezar</p>
+              <h3>Comprueba esto</h3>
+              <ul class="manual-check">
+                <li>Hay un usuario con rol <strong>Cajero</strong>.</li>
+                <li>La impresora del navegador está configurada.</li>
+                <li>Los productos tienen su precio correcto.</li>
+                <li>La pantalla de Cocina puede abrir la pestaña TPV.</li>
+              </ul>
+              <h3>Qué falta para más adelante</h3>
+              <ul class="manual-check">
+                <li>Stock e inventario.</li>
+                <li>Modo sin internet.</li>
+                <li>Impresora térmica.</li>
+                <li>Facturación legal y Verifactu.</li>
+                <li>Varias cajas o tablets.</li>
+              </ul>
+              <div class="manual-quote">“Una caja clara al abrir es una caja tranquila al cerrar.”</div>
+              <p><a href="#manual-indice">↑ Volver al índice</a></p>
+            </aside>
+          </div>
+          <p class="manual-back"><a href="#manual-indice">↑ Volver al índice</a></p>
+        </section>
+
         <footer class="manual-colophon">
           <div>
             <p class="manual-kicker">Fin del manual</p>
@@ -782,6 +861,7 @@
         </div>
         <select id="new-user-role" style="margin-top: 15px;">
           <option value="empleado">Empleado</option>
+          <option value="cajero">Cajero (TPV)</option>
           <option value="cocina">Cocina (Solo Monitor)</option>
           <option value="admin">Administrador</option>
         </select>
@@ -861,6 +941,7 @@
       <label>Rol</label>
       <select id="edit-user-role" style="margin-bottom: 20px;">
         <option value="empleado">Empleado</option>
+        <option value="cajero">Cajero (TPV)</option>
         <option value="cocina">Cocina</option>
         <option value="admin">Administrador</option>
       </select>
@@ -899,7 +980,7 @@
   </div>
 
   <!-- SCRIPTS DE LA APLICACIÓN -->
-  <script src="admin-app.js?v=6"></script>
+  <script src="admin-app.js?v=7"></script>
   <script src="admin-mobile.js"></script>
   <script src="admin-ticket.js"></script>
   <script src="admin-navidad.js?v=1"></script>

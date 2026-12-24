@@ -103,7 +103,7 @@ async function login() {
     const rolReal = String(perfiles[0].rol || 'empleado').trim().toLowerCase();
     const nombreMostrar = perfiles[0].nombre || email;
 
-    if (rolReal !== 'admin' && rolReal !== 'super_admin' && rolReal !== 'cocina') {
+    if (rolReal !== 'admin' && rolReal !== 'super_admin' && rolReal !== 'cocina' && rolReal !== 'cajero') {
       AuthGuard.clearSession();
       throw new Error('Tu usuario no tiene permisos para entrar al panel. Rol actual: ' + rolReal + '.');
     }
@@ -111,6 +111,12 @@ async function login() {
     if (rolReal === 'cocina') {
       AuthGuard.saveSession(email, rolReal, accessToken, false, refreshToken, expiresAt);
       window.location.href = 'cocina.html';
+      return;
+    }
+
+    if (rolReal === 'cajero') {
+      AuthGuard.saveSession(email, rolReal, accessToken, false, refreshToken, expiresAt);
+      window.location.href = 'tpv.html';
       return;
     }
 
@@ -317,11 +323,12 @@ function limpiarBaseDeDatos() { confirmarAccion('¡CUIDADO!', 'Esto borrará TOD
 
 document.addEventListener('DOMContentLoaded', () => {
   if (typeof AuthGuard !== 'undefined') {
-      if (!AuthGuard.protectPage(['admin', 'cocina', 'super_admin'])) { document.getElementById('login-screen').style.display = 'flex'; return; }
+      if (!AuthGuard.protectPage(['admin', 'cocina', 'super_admin', 'cajero'])) { document.getElementById('login-screen').style.display = 'flex'; return; }
   }
   const session = AuthGuard.getSession();
   if (session) {
     if (session.rol === 'cocina') { window.location.replace('cocina.html'); return; }
+    if (session.rol === 'cajero') { window.location.replace('tpv.html'); return; }
     document.getElementById('login-screen').style.display = 'none';
     document.getElementById('sidebar').classList.remove('hidden-panel');
     document.getElementById('main-panel').classList.remove('hidden-panel');
