@@ -1,0 +1,76 @@
+/* ============================================================
+   TPV · Textos más grandes y legibles
+   Se carga después de tpv.css. Sube la escala general y refuerza
+   los textos pequeños (etiquetas, notas, ayuda y modales).
+   ============================================================ */
+
+html { font-size: 20px; }
+
+body {
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.tpv-brand small { font-size: 0.85rem; }
+.tpv-usuario { font-size: 0.88rem; }
+.tpv-pill { font-size: 0.9rem; }
+.tpv-caja-resumen { font-size: 0.92rem; }
+.tpv-label,
+.tpv-kicker { font-size: 0.82rem; }
+
+.tpv-btn { font-size: 0.95rem; }
+.tpv-btn-mini { font-size: 0.85rem; }
+.tpv-servicio { font-size: 0.95rem; }
+.tpv-campo { font-size: 0.86rem; }
+.tpv-campo input,
+.tpv-campo select { font-size: 1rem; }
+.tpv-categoria { font-size: 0.92rem; }
+
+.tpv-producto-info strong { font-size: 1rem; }
+.tpv-producto-info span { font-size: 1.08rem; }
+.tpv-vacio { font-size: 1rem; }
+
+.tpv-ticket-head h2 { font-size: 1.4rem; }
+.tpv-ticket-nombre { font-size: 0.98rem; }
+.tpv-ticket-linea-total { font-size: 0.98rem; }
+.tpv-ticket-vacio { font-size: 1rem; }
+.tpv-cantidad span { font-size: 1rem; }
+.tpv-nota-btn { font-size: 0.82rem; }
+.tpv-nota-texto { font-size: 0.82rem; }
+.tpv-totales span { font-size: 0.95rem; }
+.tpv-ayuda { font-size: 0.88rem; }
+
+.tpv-modal-texto { font-size: 1rem; }
+.tpv-modal-head h2 { font-size: 1.65rem; }
+.tpv-btn-principal { font-size: 1.08rem; }
+.tpv-error { font-size: 0.92rem; }
+
+.tpv-pago-total span { font-size: 0.95rem; }
+.tpv-metodo-btn { font-size: 0.98rem; }
+.tpv-pago-linea-titulo { font-size: 0.9rem; }
+.tpv-pago-campo { font-size: 0.82rem; }
+.tpv-pago-campo input { font-size: 1rem; }
+.tpv-pago-quitar { font-size: 0.88rem; }
+.tpv-pago-resumen span { font-size: 0.86rem; }
+.tpv-pago-resumen strong { font-size: 1.2rem; }
+
+.tpv-ticket-preview { font-size: 0.95rem; }
+.tpv-ticket-preview .ticket-titulo { font-size: 1.05rem; }
+.tpv-ticket-preview .ticket-sub { font-size: 0.82rem; }
+.tpv-ticket-preview .ticket-nota { font-size: 0.8rem; }
+.tpv-ticket-preview .ticket-total { font-size: 1.15rem; }
+
+.tpv-cierre-resumen { font-size: 0.95rem; }
+.tpv-cierre-diferencia span { font-size: 0.95rem; }
+.tpv-toast { font-size: 0.95rem; }
+.tpv-error-global { font-size: 0.95rem; }
+.tpv-error-global button { font-size: 0.88rem; }
+.tpv-error-vacio { font-size: 1rem; }
+.tpv-error-vacio small { font-size: 0.86rem; }
+.tpv-error-vacio button { font-size: 0.92rem; }
+
+/* En pantallas pequeñas mantenemos los botones grandes y legibles. */
+@media (max-width: 820px) {
+  .tpv-btn { font-size: 0.9rem; }
+  .tpv-header { padding: 12px 14px; }
+}
