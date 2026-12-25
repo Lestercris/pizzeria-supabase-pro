@@ -39,6 +39,7 @@ body {
   flex: 0 0 112px;
   height: 112px;
   margin: 8px 8px 0;
+  padding: 6px 0;
   border: 1px solid #f1e8df;
   border-radius: 12px;
   background: #fff;
@@ -51,11 +52,6 @@ body {
   border-radius: 0;
   object-fit: contain;
   object-position: center;
-}
-
-/* Fotos horizontales (pizzas, entrantes): llenan el marco de arriba abajo. */
-.tpv-producto-foto img.tpv-img-cover {
-  object-fit: cover;
 }
 
 .tpv-producto-foto::after {
