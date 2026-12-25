@@ -150,7 +150,7 @@ async function login() {
 function logout() { AuthGuard.logout(); }
 
 function mostrarSeccion(id, event) { 
-  ['productos', 'pedidos', 'slider', 'configuracion', 'usuarios', 'resenas', 'manual'].forEach(sec => { document.getElementById(`seccion-${sec}`).style.display = sec === id ? 'block' : 'none'; }); 
+  ['productos', 'pedidos', 'slider', 'configuracion', 'usuarios', 'resenas', 'manual', 'inventario'].forEach(sec => { document.getElementById(`seccion-${sec}`).style.display = sec === id ? 'block' : 'none'; }); 
   document.querySelectorAll('.sidebar button').forEach(b => b.classList.remove('active')); 
   if(event) event.target.classList.add('active'); 
   if (intervaloAutoRefresco) clearInterval(intervaloAutoRefresco);

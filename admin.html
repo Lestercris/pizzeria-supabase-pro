@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="admin-mobile.css?v=2">
   <link rel="stylesheet" href="manual.css?v=1">
   <link rel="stylesheet" href="admin-contacto.css?v=4">
+  <link rel="stylesheet" href="admin-inventario.css?v=1">
 </head>
 <body>
 
@@ -129,7 +130,7 @@
         <header class="manual-cover">
           <div class="manual-cover-top">
             <span class="manual-kicker">Guía oficial</span>
-            <span>Edición 2026 · Nº 03</span>
+            <span>Edición 2026 · Nº 04</span>
           </div>
           <div class="manual-cover-main">
             <div>
@@ -140,8 +141,8 @@
                 <button type="button" class="manual-btn manual-btn-outline" onclick="window.print()">Imprimir / PDF</button>
               </div>
               <div class="manual-meta-chips">
-                <span class="manual-chip">9 capítulos</span>
-                <span class="manual-chip">Lectura de 18 min</span>
+                <span class="manual-chip">10 capítulos</span>
+                <span class="manual-chip">Lectura de 20 min</span>
                 <span class="manual-chip">Edición 2026</span>
               </div>
             </div>
@@ -221,6 +222,11 @@
               <strong>TPV</strong>
               <small>Caja, ventas, cobros y comandas del TPV.</small>
             </a>
+            <a class="manual-toc-card" href="#manual-inventario">
+              <span class="manual-toc-num">10</span>
+              <strong>Inventario</strong>
+              <small>Stock por producto y descuento en las ventas.</small>
+            </a>
           </div>
         </nav>
 
@@ -247,6 +253,7 @@
                     <tr><td>Slider y reseñas</td><td>Sí</td><td>Sí</td></tr>
                     <tr><td>Mensajes de contacto</td><td>Sí</td><td>Sí</td></tr>
                     <tr><td>TPV</td><td>Sí</td><td>Sí</td></tr>
+                    <tr><td>Inventario</td><td>Sí</td><td>Sí</td></tr>
                     <tr><td>Manual de uso</td><td>Sí</td><td>Sí</td></tr>
                     <tr><td>Configuración de la web</td><td>No</td><td>Sí</td></tr>
                     <tr><td>Usuarios y permisos</td><td>No</td><td>Sí</td></tr>
@@ -624,7 +631,7 @@
                     <tr><td><strong>Empleado</strong></td><td>Cuentas internas que no necesitan panel.</td><td>Sin acceso al panel; se bloquea al entrar.</td></tr>
                     <tr><td><strong>Cajero</strong></td><td>Ventas de mostrador.</td><td>Solo TPV: caja, ventas y cobros; sin panel.</td></tr>
                     <tr><td><strong>Cocina</strong></td><td>Pantalla de cocina.</td><td>Monitor de pedidos de cocina y pestaña TPV.</td></tr>
-                    <tr><td><strong>Admin</strong></td><td>Encargados del día a día.</td><td>Productos, pedidos, slider, reseñas, mensajes y manual.</td></tr>
+                    <tr><td><strong>Admin</strong></td><td>Encargados del día a día.</td><td>Productos, pedidos, slider, reseñas, mensajes, TPV, inventario y manual.</td></tr>
                     <tr><td><strong>Super admin</strong></td><td>Responsable máximo.</td><td>Todo lo del Admin, más Configuración y Usuarios.</td></tr>
                   </tbody>
                 </table>
@@ -639,7 +646,7 @@
               </div>
               <div class="manual-callout manual-callout--alert">
                 <strong>El rol se cambia con cuidado</strong>
-                Convertir a alguien en <strong>Admin</strong> le da acceso a productos, pedidos, slider, reseñas y mensajes. Revisa que sea la persona correcta.
+                Convertir a alguien en <strong>Admin</strong> le da acceso a productos, pedidos, slider, reseñas, mensajes, TPV e inventario. Revisa que sea la persona correcta.
               </div>
             </div>
             <aside class="manual-aside">
@@ -769,13 +776,73 @@
               </ul>
               <h3>Qué falta para más adelante</h3>
               <ul class="manual-check">
-                <li>Stock e inventario.</li>
+                <li>Informes y configuración visual.</li>
+                <li>Descuento de stock en pedidos web.</li>
                 <li>Modo sin internet.</li>
                 <li>Impresora térmica.</li>
                 <li>Facturación legal y Verifactu.</li>
                 <li>Varias cajas o tablets.</li>
               </ul>
               <div class="manual-quote">“Una caja clara al abrir es una caja tranquila al cerrar.”</div>
+              <p><a href="#manual-indice">↑ Volver al índice</a></p>
+            </aside>
+          </div>
+          <p class="manual-back"><a href="#manual-indice">↑ Volver al índice</a></p>
+        </section>
+
+        <section class="manual-chapter" id="manual-inventario">
+          <div class="manual-chapter-head">
+            <span class="manual-chapter-num">10</span>
+            <div>
+              <p class="manual-kicker">Control de stock</p>
+              <h2>Inventario</h2>
+            </div>
+          </div>
+          <p class="manual-lead">Aquí se controla el stock por producto. Es opcional: puedes empezar controlando solo los productos que te interesen y dejar el resto sin control.</p>
+          <div class="manual-grid">
+            <div>
+              <h3>Cómo funciona</h3>
+              <ul class="manual-check">
+                <li>Un producto con fila en inventario <strong>descuenta stock</strong> en cada venta del TPV.</li>
+                <li>Un producto sin fila queda <strong>sin control</strong> y se vende normal.</li>
+                <li>El stock puede quedar en negativo; la venta no se bloquea.</li>
+                <li>Si el stock llega al mínimo, aparece como <strong>“Stock bajo”</strong>.</li>
+                <li>Los ajustes quedan guardados en el historial de movimientos.</li>
+              </ul>
+
+              <h3>Poner stock a un producto</h3>
+              <ol class="manual-steps">
+                <li><strong>Entra en “📦 Inventario”</strong><p>Solo lo ven Admin y Super admin.</p></li>
+                <li><strong>Busca el producto</strong><p>Puedes usar el buscador.</p></li>
+                <li><strong>Escribe el stock real</strong><p>Indica también el mínimo al que quieres recibir el aviso. Guarda una vez para activar el control.</p></li>
+                <li><strong>Comprueba</strong><p>El producto pasa de “Sin control” a “OK” o “Stock bajo”. A partir de ahí cada venta del TPV descuenta unidades.</p></li>
+              </ol>
+
+              <div class="manual-callout manual-callout--alert">
+                <strong>Importante: solo TPV por ahora</strong>
+                En esta fase el inventario se descuenta con las ventas del TPV. Los pedidos de la web todavía no descuentan stock; esa integración queda para la siguiente fase. Tampoco se bloquea la venta cuando el stock llega a cero.
+              </div>
+
+              <h3>Cómo corregir el stock</h3>
+              <p>Si el stock contado no coincide con el real, escribe la cantidad correcta y pulsa <strong>Guardar</strong>. El cambio queda como un ajuste auditado. No hace falta tocar el producto ni su precio.</p>
+            </div>
+            <aside class="manual-aside">
+              <p class="manual-kicker">Antes de empezar</p>
+              <h3>Hazlo con calma</h3>
+              <ul class="manual-check">
+                <li>Cuenta el stock real de los productos que quieras controlar.</li>
+                <li>Define un mínimo para cada uno.</li>
+                <li>Deja sin control los productos que no quieras vigilar todavía.</li>
+                <li>No confíes en el stock hasta haberlo ajustado.</li>
+              </ul>
+              <h3>Pendiente</h3>
+              <ul class="manual-check">
+                <li>Descontar stock en pedidos web.</li>
+                <li>Bloquear la venta si no hay stock.</li>
+                <li>Ingredientes y escandallos.</li>
+                <li>Sincronización con el modo sin internet.</li>
+              </ul>
+              <div class="manual-quote">“El stock no se adivina: se cuenta y se ajusta.”</div>
               <p><a href="#manual-indice">↑ Volver al índice</a></p>
             </aside>
           </div>
@@ -980,11 +1047,12 @@
   </div>
 
   <!-- SCRIPTS DE LA APLICACIÓN -->
-  <script src="admin-app.js?v=7"></script>
+  <script src="admin-app.js?v=8"></script>
   <script src="admin-mobile.js"></script>
   <script src="admin-ticket.js"></script>
   <script src="admin-navidad.js?v=1"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="admin-contacto.js?v=6"></script>
+  <script src="admin-contacto.js?v=7"></script>
+  <script src="admin-inventario.js?v=1"></script>
 </body>
 </html>
