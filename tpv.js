@@ -220,8 +220,9 @@ window.SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXB
     }
 
     cont.innerHTML = filtrados.map(function (p) {
+      const esImagenPropia = p.imagen && p.imagen.indexOf(SUPABASE_URL + '/storage/') === 0;
       const foto = p.imagen
-        ? '<img src="' + esc(p.imagen) + '" alt="" loading="lazy">'
+        ? '<img src="' + esc(p.imagen) + '" alt="" loading="lazy"' + (esImagenPropia ? ' crossorigin="anonymous"' : '') + '>'
         : '🍕';
       return '<button type="button" class="tpv-producto" data-producto="' + esc(p.id) + '">' +
         '<div class="tpv-producto-foto">' + foto + '</div>' +
@@ -232,13 +233,43 @@ window.SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXB
   }
 
   // Fotos horizontales de comida: llenan el marco. Fotos verticales,
-  // cuadradas o promocionales: se ven completas con margen arriba y abajo.
+  // cuadradas, promocionales o con fondo blanco: se ven completas con
+  // margen arriba y abajo. La detección es automática al cargar la foto.
+  function fondoBlanco(img) {
+    try {
+      const lienzo = document.createElement('canvas');
+      const lado = 40;
+      lienzo.width = lado;
+      lienzo.height = lado;
+      const ctx = lienzo.getContext('2d');
+      ctx.drawImage(img, 0, 0, lado, lado);
+      const datos = ctx.getImageData(0, 0, lado, lado).data;
+      let borde = 0;
+      let blanco = 0;
+      const margen = Math.floor(lado * 0.15);
+
+      for (let y = 0; y < lado; y++) {
+        for (let x = 0; x < lado; x++) {
+          if (x >= margen && x < lado - margen && y >= margen && y < lado - margen) continue;
+          const i = (y * lado + x) * 4;
+          borde++;
+          if (datos[i] >= 240 && datos[i + 1] >= 240 && datos[i + 2] >= 240) blanco++;
+        }
+      }
+      return borde > 0 && (blanco / borde) >= 0.65;
+    } catch (e) {
+      // Si el navegador no permite leer los píxeles, se usa la proporción.
+      return false;
+    }
+  }
+
   function ajustarImagenProducto(img) {
     if (!img) return;
     const ancho = img.naturalWidth || img.width || 0;
     const alto = img.naturalHeight || img.height || 0;
     if (!ancho || !alto) return;
-    img.classList.toggle('tpv-img-cover', (ancho / alto) >= 1.25);
+    const horizontal = (ancho / alto) >= 1.25;
+    img.classList.toggle('tpv-img-cover', horizontal && !fondoBlanco(img));
   }
 
   function ajustarImagenesProductos() {
