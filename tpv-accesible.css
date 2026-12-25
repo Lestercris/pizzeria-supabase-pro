@@ -53,6 +53,11 @@ body {
   object-position: center;
 }
 
+/* Fotos horizontales (pizzas, entrantes): llenan el marco de arriba abajo. */
+.tpv-producto-foto img.tpv-img-cover {
+  object-fit: cover;
+}
+
 .tpv-producto-foto::after {
   content: "+";
   position: absolute;
