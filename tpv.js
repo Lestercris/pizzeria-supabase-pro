@@ -228,6 +228,29 @@ window.SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXB
         '<div class="tpv-producto-info"><strong>' + esc(p.nombre) + '</strong><span>' + eur(p.precio) + '</span></div>' +
         '</button>';
     }).join('');
+    ajustarImagenesProductos();
+  }
+
+  // Fotos horizontales de comida: llenan el marco. Fotos verticales,
+  // cuadradas o promocionales: se ven completas con margen arriba y abajo.
+  function ajustarImagenProducto(img) {
+    if (!img) return;
+    const ancho = img.naturalWidth || img.width || 0;
+    const alto = img.naturalHeight || img.height || 0;
+    if (!ancho || !alto) return;
+    img.classList.toggle('tpv-img-cover', (ancho / alto) >= 1.25);
+  }
+
+  function ajustarImagenesProductos() {
+    const cont = $('tpv-productos');
+    if (!cont) return;
+    cont.querySelectorAll('.tpv-producto-foto img').forEach(function (img) {
+      if (img.complete) {
+        ajustarImagenProducto(img);
+      } else {
+        img.addEventListener('load', function () { ajustarImagenProducto(img); }, { once: true });
+      }
+    });
   }
 
   /* ---------- Servicio y campos ---------- */
