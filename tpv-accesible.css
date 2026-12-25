@@ -36,16 +36,16 @@ body {
 
 .tpv-producto-foto {
   position: relative;
-  flex: 0 0 108px;
-  height: 108px;
-  margin: 8px 8px 0;
-  border-radius: 12px;
+  flex: 0 0 128px;
+  height: 128px;
+  margin: 0;
+  border: 0;
+  border-radius: 18px 18px 0 0;
   background: #fff;
-  border: 1px solid #f1e8df;
 }
 
 .tpv-producto-foto img {
-  border-radius: 11px;
+  border-radius: 0;
 }
 
 .tpv-producto-foto::after {
@@ -157,5 +157,5 @@ body {
     gap: 12px;
   }
   .tpv-producto { min-height: 0; }
-  .tpv-producto-foto { flex-basis: 98px; height: 98px; margin: 7px 7px 0; }
+  .tpv-producto-foto { flex-basis: 112px; height: 112px; margin: 0; }
 }
