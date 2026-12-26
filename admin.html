@@ -17,7 +17,6 @@
   <link rel="stylesheet" href="admin-mobile.css?v=2">
   <link rel="stylesheet" href="manual.css?v=1">
   <link rel="stylesheet" href="admin-contacto.css?v=4">
-  <link rel="stylesheet" href="admin-inventario.css?v=1">
 </head>
 <body>
 
@@ -49,7 +48,7 @@
     <button onclick="mostrarSeccion('slider', event)">🖼️ Slider</button>
     <button onclick="mostrarSeccion('resenas', event)">⭐ Reseñas</button>
     <button onclick="mostrarSeccion('manual', event)">📘 Manual de uso</button>
-    <button class="admin-only" onclick="window.open('tpv.html','_blank')">🧾 Abrir TPV</button>
+    <button class="admin-only" onclick="window.open('tpv-panel.html','_blank')">🧾 TPV</button>
     
     <!-- 🔥 PESTAÑAS CRÍTICAS (Solo Súper Admin) -->
     <button class="super-admin-only" id="btn-config" onclick="mostrarSeccion('configuracion', event)" style="display:none;">⚙️ Configuración</button>
@@ -731,7 +730,7 @@
             <div>
               <h3>Entrar al TPV</h3>
               <ul class="manual-check">
-                <li><strong>Admin y super admin:</strong> pulsa <strong>🧾 Abrir TPV</strong> en el panel.</li>
+                <li><strong>Admin y super admin:</strong> pulsa <strong>🧾 TPV</strong> en el panel; se abre el Centro TPV y dentro tienes <strong>Vender / Caja</strong>.</li>
                 <li><strong>Cajero:</strong> inicia sesión con su usuario; se abre directamente el TPV.</li>
                 <li>La caja es una sola. Si ya hay una abierta, el TPV la muestra al entrar.</li>
               </ul>
@@ -812,7 +811,7 @@
 
               <h3>Poner stock a un producto</h3>
               <ol class="manual-steps">
-                <li><strong>Entra en “📦 Inventario”</strong><p>Solo lo ven Admin y Super admin.</p></li>
+                <li><strong>Entra en “🧾 TPV → 📦 Inventario”</strong><p>Solo lo ven Admin y Super admin.</p></li>
                 <li><strong>Busca el producto</strong><p>Puedes usar el buscador.</p></li>
                 <li><strong>Escribe el stock real</strong><p>Indica también el mínimo al que quieres recibir el aviso. Guarda una vez para activar el control.</p></li>
                 <li><strong>Comprueba</strong><p>El producto pasa de “Sin control” a “OK” o “Stock bajo”. A partir de ahí cada venta del TPV descuenta unidades.</p></li>
@@ -1047,12 +1046,11 @@
   </div>
 
   <!-- SCRIPTS DE LA APLICACIÓN -->
-  <script src="admin-app.js?v=8"></script>
+  <script src="admin-app.js?v=9"></script>
   <script src="admin-mobile.js"></script>
   <script src="admin-ticket.js"></script>
   <script src="admin-navidad.js?v=1"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="admin-contacto.js?v=7"></script>
-  <script src="admin-inventario.js?v=1"></script>
+  <script src="admin-contacto.js?v=8"></script>
 </body>
 </html>

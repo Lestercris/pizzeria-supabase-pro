@@ -1,0 +1,193 @@
+/* ============================================================
+   Centro TPV · navegación y armazón
+   ============================================================ */
+
+:root {
+  --tpv-rojo: #c0392b;
+  --tpv-oscuro: #23313f;
+  --tpv-crema: #f5f0e8;
+  --tpv-papel: #fffdf9;
+  --tpv-texto: #2c3e50;
+  --tpv-suave: #74685e;
+  --tpv-borde: #e5dcd1;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: var(--tpv-texto);
+  background: var(--tpv-crema);
+}
+
+.tpv-panel-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: var(--tpv-oscuro);
+  color: #fff5e3;
+}
+.tpv-panel-loading-logo { font-size: 3rem; }
+
+.tpv-panel-app {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 245px minmax(0, 1fr);
+}
+
+/* ---------- Barra lateral ---------- */
+
+.tpv-panel-sidebar {
+  background: var(--tpv-oscuro);
+  color: #fff;
+  padding: 22px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.tpv-panel-marca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px;
+}
+.tpv-panel-marca-icono { font-size: 2rem; line-height: 1; }
+.tpv-panel-marca strong {
+  display: block;
+  color: #f1c40f;
+  font-size: 1.25rem;
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+}
+.tpv-panel-marca small {
+  display: block;
+  color: #d8cbbb;
+  font-size: 0.7rem;
+  letter-spacing: 0.02em;
+}
+
+.tpv-panel-usuario {
+  padding: 10px 9px;
+  border-left: 3px solid #f1c40f;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 0 9px 9px 0;
+  color: #e9dfd2;
+  font-size: 0.76rem;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.tpv-panel-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.tpv-nav-btn,
+.tpv-nav-link {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 9px;
+  padding: 11px 12px;
+  background: transparent;
+  color: #d5dfe8;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+  line-height: 1.35;
+}
+.tpv-nav-btn:hover,
+.tpv-nav-link:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+.tpv-nav-btn.activo { background: var(--tpv-rojo); color: #fff; }
+.tpv-nav-volver { margin-top: 14px; color: #9fb0c0; }
+
+/* ---------- Contenido ---------- */
+
+.tpv-panel-main {
+  min-width: 0;
+  padding: 24px;
+}
+
+.tpv-panel-alerta {
+  margin-bottom: 14px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: #fde8e5;
+  color: #8e2117;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+.tpv-panel-alerta.ok { background: #d8f3e2; color: #176c3a; }
+
+.tpv-panel-seccion { display: none; }
+.tpv-panel-seccion.activa { display: block; }
+
+.tpv-panel-card {
+  background: var(--tpv-papel);
+  border: 1px solid var(--tpv-borde);
+  border-radius: 17px;
+  box-shadow: 0 5px 22px rgba(44, 62, 80, 0.08);
+  padding: 20px;
+}
+
+.tpv-panel-btn {
+  border: 0;
+  border-radius: 9px;
+  padding: 10px 14px;
+  background: #3498db;
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* ---------- Secciones futuras ---------- */
+
+.tpv-proximamente { max-width: 760px; }
+.tpv-panel-kicker {
+  margin: 0 0 6px;
+  color: #9a6f0c;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.tpv-proximamente h2 { margin: 0 0 10px; color: var(--tpv-rojo); font-size: 1.55rem; }
+.tpv-proximamente p { color: #5b5551; line-height: 1.65; font-size: 0.95rem; }
+.tpv-proximamente ul { color: #5b5551; line-height: 1.8; font-size: 0.93rem; padding-left: 20px; }
+.tpv-proximamente-aviso {
+  margin-top: 18px !important;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #fff7e2;
+  color: #7a5a12 !important;
+  font-size: 0.82rem !important;
+}
+
+@media (max-width: 800px) {
+  .tpv-panel-app { grid-template-columns: 1fr; }
+  .tpv-panel-sidebar { padding: 16px 12px; gap: 12px; }
+  .tpv-panel-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .tpv-nav-volver { grid-column: 1 / -1; margin-top: 4px; }
+  .tpv-panel-main { padding: 14px; }
+  .tpv-panel-card { padding: 15px; border-radius: 13px; }
+}

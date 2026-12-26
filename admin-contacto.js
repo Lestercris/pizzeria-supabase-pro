@@ -114,7 +114,7 @@
 
   /* ---------- Navegación ---------- */
   function mostrarMensajes(evento) {
-    ['productos', 'pedidos', 'slider', 'configuracion', 'usuarios', 'resenas', 'manual', 'inventario'].forEach(function (id) {
+    ['productos', 'pedidos', 'slider', 'configuracion', 'usuarios', 'resenas', 'manual'].forEach(function (id) {
       const seccion = document.getElementById('seccion-' + id);
       if (seccion) seccion.style.display = 'none';
     });

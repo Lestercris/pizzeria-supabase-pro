@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#23313f">
+  <title>Centro TPV · Pizzería Hermanos Rivas</title>
+  <script src="auth.js?v=2"></script>
+  <link rel="stylesheet" href="tpv-panel.css?v=1">
+  <link rel="stylesheet" href="tpv-inventario.css?v=1">
+</head>
+<body>
+
+  <div id="tpv-panel-cargando" class="tpv-panel-loading">
+    <div class="tpv-panel-loading-logo">🍕</div>
+    <p>Cargando Centro TPV...</p>
+  </div>
+
+  <div id="tpv-panel-app" class="tpv-panel-app" hidden>
+    <aside class="tpv-panel-sidebar">
+      <div class="tpv-panel-marca">
+        <span class="tpv-panel-marca-icono" aria-hidden="true">🍕</span>
+        <div>
+          <strong>TPV</strong>
+          <small>Centro de gestión</small>
+        </div>
+      </div>
+
+      <div class="tpv-panel-usuario">
+        <span id="tpv-panel-usuario"></span>
+      </div>
+
+      <nav class="tpv-panel-nav" aria-label="Secciones del TPV">
+        <a class="tpv-nav-link" href="tpv.html" target="_blank" rel="noopener">🧾 Vender / Caja</a>
+        <button type="button" class="tpv-nav-btn activo" data-seccion="inventario">📦 Inventario</button>
+        <button type="button" class="tpv-nav-btn" data-seccion="ventas">📊 Ventas y cierres</button>
+        <button type="button" class="tpv-nav-btn" data-seccion="configuracion">⚙️ Configuración TPV</button>
+        <button type="button" class="tpv-nav-btn" data-seccion="impresion">🖨️ Tickets e impresión</button>
+        <button type="button" class="tpv-nav-btn" data-seccion="offline">🌐 Offline</button>
+        <button type="button" class="tpv-nav-btn" data-seccion="fiscal">🧾 Fiscal / Verifactu</button>
+        <a class="tpv-nav-link tpv-nav-volver" href="admin.html">← Volver al panel general</a>
+      </nav>
+    </aside>
+
+    <main class="tpv-panel-main">
+      <div id="tpv-panel-alerta" class="tpv-panel-alerta" hidden></div>
+
+      <!-- Inventario -->
+      <section id="tpv-panel-inventario" class="tpv-panel-seccion activa">
+        <div class="tpv-panel-card">
+          <div class="inventario-cabecera">
+            <div>
+              <h2>Inventario</h2>
+              <p>Stock por producto. Los productos sin fila de inventario no descuentan stock; escribe una cantidad y guarda para activar el control.</p>
+            </div>
+            <button type="button" class="tpv-panel-btn" id="btn-refrescar-inventario">🔄 Actualizar</button>
+          </div>
+          <p class="inventario-aviso">Las ventas del TPV descuentan automáticamente el stock de los productos que tengan una fila aquí. Si el stock llega a cero o baja, se muestra como aviso; no se bloquea la venta.</p>
+          <div class="inventario-filtros">
+            <input id="inventario-buscar" type="search" placeholder="Buscar producto..." autocomplete="off">
+          </div>
+          <div id="inventario-lista" class="inventario-lista"><p class="inventario-vacio">Cargando inventario...</p></div>
+        </div>
+      </section>
+
+      <!-- Ventas y cierres -->
+      <section id="tpv-panel-ventas" class="tpv-panel-seccion">
+        <div class="tpv-panel-card tpv-proximamente">
+          <p class="tpv-panel-kicker">Próxima fase</p>
+          <h2>Ventas y cierres</h2>
+          <p>Aquí se podrán consultar las ventas del TPV, los cierres de caja, los importes por método de pago y los informes por producto.</p>
+          <p class="tpv-proximamente-aviso">Esta sección todavía no está activa. El cierre de caja ya se hace desde la pantalla de venta.</p>
+        </div>
+      </section>
+
+      <!-- Configuración TPV -->
+      <section id="tpv-panel-configuracion" class="tpv-panel-seccion">
+        <div class="tpv-panel-card tpv-proximamente">
+          <p class="tpv-panel-kicker">Próxima fase</p>
+          <h2>Configuración TPV</h2>
+          <p>Aquí se organizarán los ajustes propios del TPV, separados de la configuración de la web:</p>
+          <ul>
+            <li>Servicios: barra, recogida, mesa y reparto.</li>
+            <li>Métodos de pago activos.</li>
+            <li>Reglas de stock y stock mínimo.</li>
+            <li>Ticket, comanda, prefijos y redondeo.</li>
+            <li>Impresión y modo offline.</li>
+            <li>Facturación fiscal.</li>
+          </ul>
+          <p class="tpv-proximamente-aviso">Esta sección todavía no está activa.</p>
+        </div>
+      </section>
+
+      <!-- Tickets e impresión -->
+      <section id="tpv-panel-impresion" class="tpv-panel-seccion">
+        <div class="tpv-panel-card tpv-proximamente">
+          <p class="tpv-panel-kicker">Próxima fase</p>
+          <h2>Tickets e impresión</h2>
+          <p>Configuración de la impresión desde el navegador, la comanda de cocina y la futura impresora térmica.</p>
+          <p class="tpv-proximamente-aviso">Esta sección todavía no está activa.</p>
+        </div>
+      </section>
+
+      <!-- Offline -->
+      <section id="tpv-panel-offline" class="tpv-panel-seccion">
+        <div class="tpv-panel-card tpv-proximamente">
+          <p class="tpv-panel-kicker">Fase 3</p>
+          <h2>Offline</h2>
+          <p>Venta sin internet, cola de sincronización y, más adelante, el servidor local para cocina e impresoras.</p>
+          <p class="tpv-proximamente-aviso">Esta sección todavía no está activa.</p>
+        </div>
+      </section>
+
+      <!-- Fiscal -->
+      <section id="tpv-panel-fiscal" class="tpv-panel-seccion">
+        <div class="tpv-panel-card tpv-proximamente">
+          <p class="tpv-panel-kicker">Fase 4</p>
+          <h2>Fiscal / Verifactu</h2>
+          <p>Facturación legal con proveedor certificado, series, QR y conservación. Se trabajará con tu gestor y fuera del TPV interno.</p>
+          <p class="tpv-proximamente-aviso">Esta sección todavía no está activa.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="tpv-panel.js?v=1"></script>
+  <script src="tpv-inventario.js?v=1"></script>
+</body>
+</html>
