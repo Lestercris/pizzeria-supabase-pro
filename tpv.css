@@ -478,7 +478,15 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 .tpv-pago-total span { font-size: 0.82rem; font-weight: 700; color: #6d5e53; }
 .tpv-pago-total strong { font-size: 1.55rem; color: var(--rojo); }
 
-.tpv-pago-metodos { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.tpv-pago-ayuda {
+  margin: 0 0 10px;
+  color: #7c6c5f;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+.tpv-pago-ayuda strong { color: #a05a1f; }
+
+.tpv-pago-metodos { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
 .tpv-metodo-btn {
   border: 2px solid var(--borde);
   background: #fff;
@@ -490,6 +498,21 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
   min-height: 46px;
 }
 .tpv-metodo-btn:hover { border-color: var(--rojo); color: var(--rojo); }
+
+.tpv-pago-mixto {
+  margin: 0 0 12px;
+  border: 2px dashed #cbb7a3;
+  background: #fffaf2;
+  color: #8e5b1f;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 800;
+  min-height: 42px;
+  cursor: pointer;
+}
+.tpv-pago-mixto:hover { border-color: var(--rojo); color: var(--rojo); }
 
 .tpv-pago-lineas { display: flex; flex-direction: column; gap: 9px; }
 .tpv-pago-linea {
@@ -505,6 +528,7 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 .tpv-pago-linea-titulo { flex: 1 1 100%; font-size: 0.76rem; font-weight: 800; color: #5a4b40; }
 .tpv-pago-campo { display: flex; flex-direction: column; gap: 3px; font-size: 0.68rem; font-weight: 700; color: #7c6c5f; flex: 1 1 100px; }
 .tpv-pago-campo input { padding: 9px 10px; border: 1px solid #d9cdc0; border-radius: 8px; font-size: 0.88rem; min-height: 40px; }
+.tpv-pago-campo select { padding: 9px 10px; border: 1px solid #d9cdc0; border-radius: 8px; font-size: 0.88rem; min-height: 40px; background: #fff; font-family: inherit; }
 .tpv-pago-quitar { border: 0; background: #fdece9; color: #a33123; border-radius: 8px; padding: 9px 11px; font-size: 0.75rem; font-weight: 700; min-height: 40px; }
 
 .tpv-pago-resumen { display: flex; justify-content: space-between; gap: 16px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--borde); }

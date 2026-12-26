@@ -138,10 +138,13 @@ body {
 .tpv-error { font-size: 0.92rem; }
 
 .tpv-pago-total span { font-size: 0.95rem; }
+.tpv-pago-ayuda { font-size: 0.92rem; }
 .tpv-metodo-btn { font-size: 0.98rem; }
+.tpv-pago-mixto { font-size: 0.95rem; }
 .tpv-pago-linea-titulo { font-size: 0.9rem; }
 .tpv-pago-campo { font-size: 0.82rem; }
 .tpv-pago-campo input { font-size: 1rem; }
+.tpv-pago-campo select { font-size: 1rem; }
 .tpv-pago-quitar { font-size: 0.88rem; }
 .tpv-pago-resumen span { font-size: 0.86rem; }
 .tpv-pago-resumen strong { font-size: 1.2rem; }

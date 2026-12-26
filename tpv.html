@@ -7,8 +7,8 @@
   <meta name="theme-color" content="#c0392b">
   <title>TPV · Pizzería Hermanos Rivas</title>
   <script src="auth.js?v=2"></script>
-  <link rel="stylesheet" href="tpv.css?v=3">
-  <link rel="stylesheet" href="tpv-accesible.css?v=12">
+  <link rel="stylesheet" href="tpv.css?v=4">
+  <link rel="stylesheet" href="tpv-accesible.css?v=13">
 </head>
 <body>
 
@@ -123,7 +123,9 @@
         <strong id="tpv-pago-total">0,00 €</strong>
       </div>
 
+      <p class="tpv-pago-ayuda">Puedes combinar métodos de pago. Pulsa <strong>➕ Pago mixto</strong> para repartir el cobro entre dos métodos y ajusta los importes.</p>
       <div id="tpv-pago-metodos" class="tpv-pago-metodos"></div>
+      <button type="button" id="tpv-btn-pago-mixto" class="tpv-pago-mixto">➕ Pago mixto</button>
       <div id="tpv-pago-lineas" class="tpv-pago-lineas"></div>
 
       <div class="tpv-pago-resumen">
@@ -215,6 +217,6 @@
 
   <div id="tpv-toast" class="tpv-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="tpv.js?v=9"></script>
+  <script src="tpv.js?v=10"></script>
 </body>
 </html>

@@ -662,11 +662,15 @@ window.SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXB
     $('tpv-modal-pago').hidden = false;
   }
 
+  function metodosPagoDisponibles() {
+    const metodos = (config.metodos_pago || []).filter(function (m) { return METODO_LABEL[m]; });
+    return metodos.length ? metodos : ['efectivo'];
+  }
+
   function renderPagoMetodos() {
     const cont = $('tpv-pago-metodos');
     if (!cont) return;
-    const metodos = (config.metodos_pago || []).filter(function (m) { return METODO_LABEL[m]; });
-    if (!metodos.length) metodos.push('efectivo');
+    const metodos = metodosPagoDisponibles();
     cont.innerHTML = metodos.map(function (m) {
       return '<button type="button" class="tpv-metodo-btn" data-metodo="' + esc(m) + '">' + esc(METODO_LABEL[m]) + '</button>';
     }).join('');
@@ -680,10 +684,81 @@ window.SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXB
     if (!METODO_LABEL[metodo]) return;
     const restante = redondear(totalPago - sumarPagos());
     if (restante <= 0.005) {
-      toast('Ya está cubierto el total.', 'error');
+      toast('El total ya está cubierto. Ajusta el importe de un pago para repartirlo o pulsa “Pago mixto”.', 'error');
       return;
     }
     pagos.push({ metodo: metodo, importe: restante, recibido: metodo === 'efectivo' ? restante : 0, referencia: '' });
+    renderPagoLineas();
+  }
+
+  function agregarPagoMixto() {
+    const metodos = metodosPagoDisponibles();
+    if (metodos.length < 2) {
+      toast('Solo hay un método de pago activo.', 'error');
+      return;
+    }
+
+    const restante = redondear(totalPago - sumarPagos());
+
+    // Si ya hay un único pago que cubre el total, se parte en dos métodos.
+    if (pagos.length === 1 && Math.abs(restante) <= 0.01) {
+      const primero = pagos[0];
+      const importe = numero(primero.importe);
+      if (importe <= 0.01) {
+        toast('El importe del pago debe ser mayor que 0.', 'error');
+        return;
+      }
+      const segundoMetodo = metodos.find(function (m) { return m !== primero.metodo; }) || metodos[0];
+      const mitad = redondear(importe / 2);
+      const resto = redondear(importe - mitad);
+      primero.importe = mitad;
+      if (primero.metodo === 'efectivo') primero.recibido = mitad;
+      pagos.push({
+        metodo: segundoMetodo,
+        importe: resto,
+        recibido: segundoMetodo === 'efectivo' ? resto : 0,
+        referencia: ''
+      });
+      renderPagoLineas();
+      return;
+    }
+
+    if (restante <= 0.005) {
+      toast('El total ya está cubierto. Ajusta los importes para repartirlo.', 'error');
+      return;
+    }
+
+    // Primer pago mixto: crea dos líneas con mitad y resto.
+    if (!pagos.length) {
+      const primeroMetodo = metodos[0];
+      const segundoMetodo = metodos.find(function (m) { return m !== primeroMetodo; }) || metodos[1];
+      const mitad = redondear(restante / 2);
+      const resto = redondear(restante - mitad);
+      pagos.push({
+        metodo: primeroMetodo,
+        importe: mitad,
+        recibido: primeroMetodo === 'efectivo' ? mitad : 0,
+        referencia: ''
+      });
+      pagos.push({
+        metodo: segundoMetodo,
+        importe: resto,
+        recibido: segundoMetodo === 'efectivo' ? resto : 0,
+        referencia: ''
+      });
+      renderPagoLineas();
+      return;
+    }
+
+    // Ya hay pagos parciales: añade el resto con el siguiente método.
+    const usados = new Set(pagos.map(function (p) { return p.metodo; }));
+    const siguiente = metodos.find(function (m) { return !usados.has(m); }) || metodos[0];
+    pagos.push({
+      metodo: siguiente,
+      importe: restante,
+      recibido: siguiente === 'efectivo' ? restante : 0,
+      referencia: ''
+    });
     renderPagoLineas();
   }
 
@@ -693,10 +768,14 @@ window.SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXB
     if (!pagos.length) {
       cont.innerHTML = '<p class="tpv-ticket-vacio">Pulsa un método de pago para añadirlo.</p>';
     } else {
+      const metodos = metodosPagoDisponibles();
       cont.innerHTML = pagos.map(function (p, i) {
         const efectivo = p.metodo === 'efectivo';
+        const opciones = metodos.map(function (m) {
+          return '<option value="' + esc(m) + '"' + (m === p.metodo ? ' selected' : '') + '>' + esc(METODO_LABEL[m] || m) + '</option>';
+        }).join('');
         return '<div class="tpv-pago-linea">' +
-          '<div class="tpv-pago-linea-titulo">' + esc(METODO_LABEL[p.metodo] || p.metodo) + '</div>' +
+          '<label class="tpv-pago-campo">Método<select data-pago-campo="metodo" data-pago-index="' + i + '">' + opciones + '</select></label>' +
           '<label class="tpv-pago-campo">Importe (€)<input type="number" inputmode="decimal" min="0" step="0.01" data-pago-campo="importe" data-pago-index="' + i + '" value="' + esc(p.importe) + '"></label>' +
           (efectivo
             ? '<label class="tpv-pago-campo">Recibido (€)<input type="number" inputmode="decimal" min="0" step="0.01" data-pago-campo="recibido" data-pago-index="' + i + '" value="' + esc(p.recibido) + '"></label>'
@@ -733,8 +812,21 @@ window.SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXB
       const i = Number(input.getAttribute('data-pago-index'));
       if (!pagos[i]) return;
       const campo = input.getAttribute('data-pago-campo');
-      if (campo === 'referencia') pagos[i].referencia = input.value;
-      else pagos[i][campo] = numero(input.value);
+      if (campo === 'metodo') {
+        if (!METODO_LABEL[input.value]) return;
+        if (pagos[i].metodo !== input.value) {
+          pagos[i].metodo = input.value;
+          if (input.value === 'efectivo') {
+            pagos[i].recibido = numero(pagos[i].recibido) > 0 ? pagos[i].recibido : numero(pagos[i].importe);
+          } else {
+            pagos[i].recibido = 0;
+          }
+        }
+      } else if (campo === 'referencia') {
+        pagos[i].referencia = input.value;
+      } else {
+        pagos[i][campo] = numero(input.value);
+      }
     });
   }
 
@@ -1022,12 +1114,23 @@ window.SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXB
       if (boton) agregarPago(boton.getAttribute('data-metodo'));
     });
 
+    if ($('tpv-btn-pago-mixto')) {
+      $('tpv-btn-pago-mixto').addEventListener('click', agregarPagoMixto);
+    }
+
     $('tpv-pago-lineas').addEventListener('input', function (e) {
       const input = e.target.closest('[data-pago-campo]');
       if (input) {
         leerPagosFormulario();
         actualizarResumenPagos();
       }
+    });
+
+    $('tpv-pago-lineas').addEventListener('change', function (e) {
+      const campo = e.target.closest('[data-pago-campo="metodo"]');
+      if (!campo) return;
+      leerPagosFormulario();
+      renderPagoLineas();
     });
 
     $('tpv-pago-lineas').addEventListener('click', function (e) {
