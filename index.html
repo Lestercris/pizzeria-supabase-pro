@@ -1197,18 +1197,39 @@
 
       try {
         const orderId = 'PED-' + Date.now();
-        
-        const response = await fetch(SUPABASE_URL + '/rest/v1/pedidos', {
+        const datosPedido = {
+          order_id: orderId, nombre_cliente: nombre, email_cliente: email,
+          telefono: telefono, direccion: direccion,
+          detalle: JSON.stringify(detalle), // 🔥 GUARDAMOS COMO JSON (Lista real)
+          total: total,
+          estado: 'Pendiente'
+        };
+
+        const cabecerasPedido = {
+          'apikey': SUPABASE_ANON_KEY,
+          'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+          'Content-Type': 'application/json'
+        };
+
+        let response = await fetch(SUPABASE_URL + '/rest/v1/pedidos', {
           method: 'POST',
-          headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            order_id: orderId, nombre_cliente: nombre, email_cliente: email,
-            telefono: telefono, direccion: direccion, 
-            detalle: JSON.stringify(detalle), // 🔥 GUARDAMOS COMO JSON (Lista real)
-            total: total, 
-            estado: 'Pendiente' 
-          })
+          headers: cabecerasPedido,
+          body: JSON.stringify(Object.assign({}, datosPedido, { items: items }))
         });
+
+        // Mientras no se haya ejecutado el SQL de stock web, el pedido
+        // sigue guardándose sin items para no romper la compra.
+        if (!response.ok) {
+          let textoError = '';
+          try { textoError = await response.clone().text(); } catch (e) { /* sin cuerpo */ }
+          if (response.status === 400 && textoError.indexOf('items') !== -1) {
+            response = await fetch(SUPABASE_URL + '/rest/v1/pedidos', {
+              method: 'POST',
+              headers: cabecerasPedido,
+              body: JSON.stringify(datosPedido)
+            });
+          }
+        }
 
         if (!response.ok) throw new Error('Error al guardar en base de datos');
 

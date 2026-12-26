@@ -767,7 +767,7 @@
 
               <div class="manual-callout manual-callout--alert">
                 <strong>Alcance actual</strong>
-                Este TPV necesita internet. El stock por producto ya se descuenta en las ventas del TPV, pero todavía no en los pedidos web. No funciona sin conexión, no imprime en térmica y no emite facturas con valor fiscal. Esas fases se añaden más adelante; la facturación legal irá con un proveedor certificado.
+                Este TPV necesita internet. El stock por producto ya se descuenta en las ventas del TPV y en los pedidos web cuando el pedido se confirma (Pagado, En preparación, etc.). No funciona sin conexión, no imprime en térmica y no emite facturas con valor fiscal. Esas fases se añaden más adelante; la facturación legal irá con un proveedor certificado.
               </div>
 
               <div class="manual-callout">
@@ -787,7 +787,6 @@
               <h3>Qué falta para más adelante</h3>
               <ul class="manual-check">
                 <li>Bloqueo de la venta cuando no hay stock.</li>
-                <li>Descuento de stock en pedidos web.</li>
                 <li>Modo sin internet.</li>
                 <li>Impresora térmica.</li>
                 <li>Facturación legal y Verifactu.</li>
@@ -813,7 +812,7 @@
             <div>
               <h3>Cómo funciona</h3>
               <ul class="manual-check">
-                <li>Un producto con fila en inventario <strong>descuenta stock</strong> en cada venta del TPV.</li>
+                <li>Un producto con fila en inventario <strong>descuenta stock</strong> en cada venta del TPV y en cada pedido web confirmado.</li>
                 <li>Un producto sin fila queda <strong>sin control</strong> y se vende normal.</li>
                 <li>El stock puede quedar en negativo; la venta no se bloquea.</li>
                 <li>Si el stock llega al mínimo, aparece como <strong>“Stock bajo”</strong>.</li>
@@ -829,8 +828,8 @@
               </ol>
 
               <div class="manual-callout manual-callout--alert">
-                <strong>Importante: solo TPV por ahora</strong>
-                En esta fase el inventario se descuenta con las ventas del TPV. Los pedidos de la web todavía no descuentan stock; esa integración queda para la siguiente fase. Tampoco se bloquea la venta cuando el stock llega a cero.
+                <strong>Importante: TPV y pedidos web</strong>
+                Las ventas del TPV descuentan stock al cobrar. Los pedidos web lo descuentan cuando se confirman desde Pedidos (Pagado, En preparación, Listo, En reparto o Entregado). Si el pedido vuelve a Pendiente, se cancela o se borra, el stock se devuelve. Tampoco se bloquea la venta cuando el stock llega a cero.
               </div>
 
               <h3>Cómo corregir el stock</h3>
@@ -847,7 +846,6 @@
               </ul>
               <h3>Pendiente</h3>
               <ul class="manual-check">
-                <li>Descontar stock en pedidos web.</li>
                 <li>Bloquear la venta si no hay stock.</li>
                 <li>Ingredientes y escandallos.</li>
                 <li>Sincronización con el modo sin internet.</li>
@@ -901,8 +899,8 @@
               </div>
 
               <div class="manual-callout manual-callout--alert">
-                <strong>Solo TPV</strong>
-                Estos informes recogen las ventas del TPV. Los pedidos de la web todavía no aparecen aquí ni descuentan stock. La facturación fiscal tampoco entra en este informe.
+                <strong>Solo TPV en los informes</strong>
+                Estos informes recogen las ventas del TPV. Los pedidos de la web no aparecen aquí, aunque su stock ya se descuenta en Inventario al confirmarlos. La facturación fiscal tampoco entra en este informe.
               </div>
             </div>
             <aside class="manual-aside">
