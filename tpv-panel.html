@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="tpv-panel.css?v=1">
   <link rel="stylesheet" href="tpv-inventario.css?v=1">
   <link rel="stylesheet" href="tpv-reportes.css?v=1">
+  <link rel="stylesheet" href="tpv-config.css?v=1">
 </head>
 <body>
 
@@ -110,19 +111,37 @@
 
       <!-- Configuración TPV -->
       <section id="tpv-panel-configuracion" class="tpv-panel-seccion">
-        <div class="tpv-panel-card tpv-proximamente">
-          <p class="tpv-panel-kicker">Próxima fase</p>
-          <h2>Configuración TPV</h2>
-          <p>Aquí se organizarán los ajustes propios del TPV, separados de la configuración de la web:</p>
-          <ul>
-            <li>Servicios: barra, recogida, mesa y reparto.</li>
-            <li>Métodos de pago activos.</li>
-            <li>Reglas de stock y stock mínimo.</li>
-            <li>Ticket, comanda, prefijos y redondeo.</li>
-            <li>Impresión y modo offline.</li>
-            <li>Facturación fiscal.</li>
-          </ul>
-          <p class="tpv-proximamente-aviso">Esta sección todavía no está activa.</p>
+        <div class="tpv-panel-card">
+          <div class="tpv-panel-cabecera-reporte">
+            <div>
+              <p class="tpv-panel-kicker">Ajustes del TPV</p>
+              <h2>Configuración TPV</h2>
+              <p>Activa o desactiva los servicios y métodos de pago que se ofrecen en la pantalla de venta.</p>
+            </div>
+            <button type="button" class="tpv-panel-btn" id="config-actualizar">🔄 Actualizar</button>
+          </div>
+
+          <p class="tpv-config-aviso">Estos ajustes son solo del TPV y no cambian la configuración de la web. Los cambios se aplican cuando se recarga la pantalla de venta.</p>
+
+          <form id="config-form" class="tpv-config-form">
+            <div class="tpv-config-grid">
+              <fieldset class="tpv-config-bloque">
+                <legend>Servicios</legend>
+                <p>Elige cómo se puede atender una venta.</p>
+                <div id="config-servicios" class="tpv-config-opciones"></div>
+              </fieldset>
+              <fieldset class="tpv-config-bloque">
+                <legend>Métodos de pago</legend>
+                <p>Elige los métodos que aparecerán al cobrar.</p>
+                <div id="config-metodos" class="tpv-config-opciones"></div>
+              </fieldset>
+            </div>
+            <p id="config-estado" class="tpv-config-estado" hidden></p>
+            <div class="tpv-config-acciones">
+              <button type="submit" class="tpv-panel-btn" id="config-guardar">Guardar configuración</button>
+              <span class="tpv-config-nota">Debe quedar al menos un servicio y un método de pago.</span>
+            </div>
+          </form>
         </div>
       </section>
 
@@ -158,8 +177,9 @@
     </main>
   </div>
 
-  <script src="tpv-panel.js?v=2"></script>
+  <script src="tpv-panel.js?v=3"></script>
   <script src="tpv-inventario.js?v=1"></script>
   <script src="tpv-reportes.js?v=1"></script>
+  <script src="tpv-config.js?v=1"></script>
 </body>
 </html>

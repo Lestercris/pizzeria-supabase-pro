@@ -57,6 +57,9 @@ window.SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXB
     if (id === 'ventas' && typeof window.cargarReportes === 'function') {
       window.cargarReportes();
     }
+    if (id === 'configuracion' && typeof window.cargarConfiguracionTPV === 'function') {
+      window.cargarConfiguracionTPV();
+    }
   }
 
   document.querySelectorAll('.tpv-nav-btn[data-seccion]').forEach(function (boton) {

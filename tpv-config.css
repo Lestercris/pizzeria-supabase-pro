@@ -1,0 +1,84 @@
+/* ============================================================
+   Centro TPV · Configuración TPV
+   ============================================================ */
+
+.tpv-config-aviso {
+  margin: 0 0 16px;
+  padding: 10px 13px;
+  border-radius: 10px;
+  background: #fff7e2;
+  color: #7a5a12;
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.tpv-config-form { margin: 0; }
+.tpv-config-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.tpv-config-bloque {
+  min-width: 0;
+  margin: 0;
+  padding: 15px;
+  border: 1px solid var(--tpv-borde);
+  border-radius: 13px;
+  background: #fff;
+}
+.tpv-config-bloque legend {
+  padding: 0 5px;
+  color: #3d2f26;
+  font-size: 1rem;
+  font-weight: 800;
+}
+.tpv-config-bloque > p {
+  margin: 0 0 10px;
+  color: #8a796b;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.tpv-config-opciones { display: flex; flex-direction: column; gap: 8px; }
+
+.tpv-config-opcion {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 11px;
+  border: 1px solid #eadfd3;
+  border-radius: 9px;
+  background: #fffdf9;
+  cursor: pointer;
+  line-height: 1.35;
+}
+.tpv-config-opcion:hover { border-color: #d6b9a8; }
+.tpv-config-opcion input {
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--tpv-rojo);
+  flex: 0 0 auto;
+}
+.tpv-config-opcion strong { display: block; color: #4a3c32; font-size: 0.84rem; }
+.tpv-config-opcion small { display: block; margin-top: 2px; color: #958576; font-size: 0.72rem; line-height: 1.4; }
+
+.tpv-config-estado {
+  margin: 0 0 12px;
+  padding: 10px 13px;
+  border-radius: 9px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.tpv-config-estado.ok { background: #d8f3e2; color: #176c3a; }
+.tpv-config-estado.error { background: #fde8e5; color: #8e2117; }
+
+.tpv-config-acciones { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.tpv-config-nota { color: #8a796b; font-size: 0.78rem; line-height: 1.4; }
+
+@media (max-width: 900px) {
+  .tpv-config-grid { grid-template-columns: 1fr; }
+}

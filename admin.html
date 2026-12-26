@@ -129,7 +129,7 @@
         <header class="manual-cover">
           <div class="manual-cover-top">
             <span class="manual-kicker">Guía oficial</span>
-            <span>Edición 2026 · Nº 05</span>
+            <span>Edición 2026 · Nº 06</span>
           </div>
           <div class="manual-cover-main">
             <div>
@@ -140,8 +140,8 @@
                 <button type="button" class="manual-btn manual-btn-outline" onclick="window.print()">Imprimir / PDF</button>
               </div>
               <div class="manual-meta-chips">
-                <span class="manual-chip">11 capítulos</span>
-                <span class="manual-chip">Lectura de 22 min</span>
+                <span class="manual-chip">12 capítulos</span>
+                <span class="manual-chip">Lectura de 24 min</span>
                 <span class="manual-chip">Edición 2026</span>
               </div>
             </div>
@@ -230,6 +230,11 @@
               <span class="manual-toc-num">11</span>
               <strong>Ventas y cierres</strong>
               <small>Informes del TPV, cajas y exportación.</small>
+            </a>
+            <a class="manual-toc-card" href="#manual-config-tpv">
+              <span class="manual-toc-num">12</span>
+              <strong>Configuración TPV</strong>
+              <small>Servicios, métodos de pago y ajustes propios.</small>
             </a>
           </div>
         </nav>
@@ -781,7 +786,7 @@
               </ul>
               <h3>Qué falta para más adelante</h3>
               <ul class="manual-check">
-                <li>Configuración visual del TPV.</li>
+                <li>Bloqueo de la venta cuando no hay stock.</li>
                 <li>Descuento de stock en pedidos web.</li>
                 <li>Modo sin internet.</li>
                 <li>Impresora térmica.</li>
@@ -916,6 +921,78 @@
                 <li>Impresión térmica de cierres.</li>
               </ul>
               <div class="manual-quote">“Un buen cierre es el mejor resumen del día.”</div>
+              <p><a href="#manual-indice">↑ Volver al índice</a></p>
+            </aside>
+          </div>
+          <p class="manual-back"><a href="#manual-indice">↑ Volver al índice</a></p>
+        </section>
+
+        <section class="manual-chapter" id="manual-config-tpv">
+          <div class="manual-chapter-head">
+            <span class="manual-chapter-num">12</span>
+            <div>
+              <p class="manual-kicker">Ajustes del TPV</p>
+              <h2>Configuración TPV</h2>
+            </div>
+          </div>
+          <p class="manual-lead">Desde el Centro TPV se eligen los servicios y los métodos de pago que aparecen en la pantalla de venta. Es una configuración separada de la web.</p>
+          <div class="manual-grid">
+            <div>
+              <h3>Servicios</h3>
+              <p>Activa o desactiva:</p>
+              <ul class="manual-check">
+                <li><strong>Barra:</strong> venta en mostrador.</li>
+                <li><strong>Recoger:</strong> pedido para recoger.</li>
+                <li><strong>Mesa:</strong> consumo en mesa.</li>
+                <li><strong>Reparto:</strong> entrega a domicilio.</li>
+              </ul>
+              <p>Debe quedar al menos un servicio activo. Si desactivas uno, el cajero ya no lo verá al abrir una venta nueva.</p>
+
+              <h3>Métodos de pago</h3>
+              <p>Activa o desactiva:</p>
+              <ul class="manual-check">
+                <li>Efectivo.</li>
+                <li>Tarjeta.</li>
+                <li>Bizum.</li>
+                <li>Transferencia.</li>
+                <li>Vale.</li>
+                <li>Invitación.</li>
+                <li>Otro: método genérico con referencia.</li>
+              </ul>
+              <p>Debe quedar al menos un método activo. Los métodos elegidos son los que aparecen al pulsar <strong>Cobrar</strong> y los que se pueden combinar con <strong>Pago mixto</strong>.</p>
+
+              <h3>Cómo guardar</h3>
+              <ol class="manual-steps">
+                <li><strong>Entra en “🧾 TPV → ⚙️ Configuración TPV”</strong><p>Solo Admin y Super admin.</p></li>
+                <li><strong>Marca o desmarca</strong><p>Servicios y métodos de pago.</p></li>
+                <li><strong>Pulsa “Guardar configuración”</strong><p>El TPV valida que quede al menos uno de cada.</p></li>
+                <li><strong>Recarga la pantalla de venta</strong><p>Los cambios no se aplican en una pestaña que ya esté abierta hasta recargarla.</p></li>
+              </ol>
+
+              <div class="manual-callout manual-callout--alert">
+                <strong>No cambia la web</strong>
+                Esta configuración solo afecta al TPV. La tienda de la web, sus productos, precios y pedidos se siguen gestionando en el panel general.
+              </div>
+              <p>Para que esta pantalla funcione, el SQL de configuración del TPV debe estar ejecutado en Supabase.</p>
+            </div>
+            <aside class="manual-aside">
+              <p class="manual-kicker">Antes de cambiar</p>
+              <h3>Comprueba</h3>
+              <ul class="manual-check">
+                <li>Que el cajero no esté a mitad de una venta.</li>
+                <li>Que los métodos que quitas no hagan falta hoy.</li>
+                <li>Que queda al menos un servicio y un pago.</li>
+                <li>Que avisas al personal después.</li>
+              </ul>
+              <h3>Pendiente</h3>
+              <ul class="manual-check">
+                <li>Reglas de stock y bloqueo.</li>
+                <li>Ticket y comanda configurables.</li>
+                <li>Impresora térmica.</li>
+                <li>Modo offline.</li>
+                <li>Facturación fiscal.</li>
+              </ul>
+              <div class="manual-quote">“Cada ajuste del TPV debe tener una razón de negocio.”</div>
               <p><a href="#manual-indice">↑ Volver al índice</a></p>
             </aside>
           </div>
