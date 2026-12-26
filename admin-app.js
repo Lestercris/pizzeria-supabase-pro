@@ -239,7 +239,7 @@ async function guardarProducto() {
     cargarProductos();
   } catch (error) {
     const mensaje = /mostrar_precio/i.test(error.message || '')
-      ? 'Falta activar el campo de precio en Supabase. Ejecuta supabase/precio-visible.sql y vuelve a intentarlo.'
+      ? 'Falta activar el campo de precio en Supabase. Ejecuta el SQL pendiente y vuelve a intentarlo.'
       : 'Error: ' + error.message;
     mostrarAlerta(mensaje, 'error');
   }

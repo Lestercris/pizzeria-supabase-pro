@@ -78,7 +78,7 @@
       const detalle = error && error.message ? error.message : 'Error desconocido';
       lista.innerHTML = '<p class="inventario-vacio">No se pudo cargar el inventario.<br><small>' +
         esc(detalle) +
-        '</small><br>Comprueba que has ejecutado <strong>supabase/tpv-fase2-stock.sql</strong>.</p>';
+        '</small><br>Comprueba que has ejecutado el SQL de inventario.</p>';
       if (detalle !== 'SESION_CADUCADA') aviso('Error al cargar el inventario: ' + detalle, 'error');
     } finally {
       cargando = false;
