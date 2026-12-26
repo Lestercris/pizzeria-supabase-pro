@@ -54,6 +54,9 @@ window.SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXB
     if (id === 'inventario' && typeof window.cargarInventario === 'function') {
       window.cargarInventario();
     }
+    if (id === 'ventas' && typeof window.cargarReportes === 'function') {
+      window.cargarReportes();
+    }
   }
 
   document.querySelectorAll('.tpv-nav-btn[data-seccion]').forEach(function (boton) {

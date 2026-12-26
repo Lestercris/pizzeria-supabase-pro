@@ -129,7 +129,7 @@
         <header class="manual-cover">
           <div class="manual-cover-top">
             <span class="manual-kicker">Guía oficial</span>
-            <span>Edición 2026 · Nº 04</span>
+            <span>Edición 2026 · Nº 05</span>
           </div>
           <div class="manual-cover-main">
             <div>
@@ -140,8 +140,8 @@
                 <button type="button" class="manual-btn manual-btn-outline" onclick="window.print()">Imprimir / PDF</button>
               </div>
               <div class="manual-meta-chips">
-                <span class="manual-chip">10 capítulos</span>
-                <span class="manual-chip">Lectura de 20 min</span>
+                <span class="manual-chip">11 capítulos</span>
+                <span class="manual-chip">Lectura de 22 min</span>
                 <span class="manual-chip">Edición 2026</span>
               </div>
             </div>
@@ -225,6 +225,11 @@
               <span class="manual-toc-num">10</span>
               <strong>Inventario</strong>
               <small>Stock por producto y descuento en las ventas.</small>
+            </a>
+            <a class="manual-toc-card" href="#manual-ventas-tpv">
+              <span class="manual-toc-num">11</span>
+              <strong>Ventas y cierres</strong>
+              <small>Informes del TPV, cajas y exportación.</small>
             </a>
           </div>
         </nav>
@@ -775,7 +780,7 @@
               </ul>
               <h3>Qué falta para más adelante</h3>
               <ul class="manual-check">
-                <li>Informes y configuración visual.</li>
+                <li>Configuración visual del TPV.</li>
                 <li>Descuento de stock en pedidos web.</li>
                 <li>Modo sin internet.</li>
                 <li>Impresora térmica.</li>
@@ -842,6 +847,74 @@
                 <li>Sincronización con el modo sin internet.</li>
               </ul>
               <div class="manual-quote">“El stock no se adivina: se cuenta y se ajusta.”</div>
+              <p><a href="#manual-indice">↑ Volver al índice</a></p>
+            </aside>
+          </div>
+          <p class="manual-back"><a href="#manual-indice">↑ Volver al índice</a></p>
+        </section>
+
+        <section class="manual-chapter" id="manual-ventas-tpv">
+          <div class="manual-chapter-head">
+            <span class="manual-chapter-num">11</span>
+            <div>
+              <p class="manual-kicker">Control</p>
+              <h2>Ventas y cierres</h2>
+            </div>
+          </div>
+          <p class="manual-lead">En el Centro TPV puedes consultar lo que se ha vendido y cómo se ha cerrado cada caja, sin mezclarlo con los pedidos de la web.</p>
+          <div class="manual-grid">
+            <div>
+              <h3>Qué ves</h3>
+              <ul class="manual-check">
+                <li><strong>Resumen:</strong> total vendido, número de tickets y reparto por método de pago.</li>
+                <li><strong>Cierres de caja:</strong> sesiones abiertas y cerradas, con fondo, efectivo esperado, contado y diferencia.</li>
+                <li><strong>Métodos de pago:</strong> cuánto ha entrado por efectivo, tarjeta, Bizum, etc.</li>
+                <li><strong>Productos más vendidos:</strong> unidades e importe por producto.</li>
+                <li><strong>Ventas:</strong> ticket, fecha, sesión, servicio, pago, total y estado.</li>
+              </ul>
+
+              <h3>Consultar un periodo</h3>
+              <ol class="manual-steps">
+                <li><strong>Entra en “🧾 TPV → 📊 Ventas y cierres”</strong><p>Se abre con los últimos 7 días.</p></li>
+                <li><strong>Elige las fechas</strong><p>Puedes cambiar Desde y Hasta. Por defecto se incluye hoy.</p></li>
+                <li><strong>Filtra por sesión</strong><p>Deja “Todas las sesiones” o elige una caja concreta.</p></li>
+                <li><strong>Pulsa “Aplicar”</strong><p>El resumen, los cierres, los productos y las ventas se recalculan.</p></li>
+                <li><strong>Pulsa una sesión</strong><p>Se filtra el informe para ver solo esa caja y sus ventas.</p></li>
+              </ol>
+
+              <h3>Exportar o imprimir</h3>
+              <ul class="manual-check">
+                <li><strong>Exportar CSV:</strong> descarga las ventas filtradas para abrirlas en Excel o guardarlas.</li>
+                <li><strong>Imprimir / PDF:</strong> imprime el informe que estás viendo o guárdalo como PDF.</li>
+                <li>Para ver una sesión concreta, selecciónala primero y pulsa de nuevo Imprimir.</li>
+              </ul>
+
+              <div class="manual-callout">
+                <strong>Diferencia de caja</strong>
+                La diferencia es lo que has contado menos lo que el TPV esperaba. Si es negativa, falta dinero; si es positiva, sobra. Queda guardada al cerrar la caja y se ve en el informe.
+              </div>
+
+              <div class="manual-callout manual-callout--alert">
+                <strong>Solo TPV</strong>
+                Estos informes recogen las ventas del TPV. Los pedidos de la web todavía no aparecen aquí ni descuentan stock. La facturación fiscal tampoco entra en este informe.
+              </div>
+            </div>
+            <aside class="manual-aside">
+              <p class="manual-kicker">Rutina diaria</p>
+              <h3>Antes de cerrar</h3>
+              <ul class="manual-check">
+                <li>Revisa las ventas del día.</li>
+                <li>Cuenta el efectivo y cierra la caja.</li>
+                <li>Anota la diferencia si la hay.</li>
+                <li>Exporta el CSV si quieres guardar el día.</li>
+              </ul>
+              <h3>Pendiente</h3>
+              <ul class="manual-check">
+                <li>Ventas de la web en el mismo informe.</li>
+                <li>Facturación fiscal.</li>
+                <li>Impresión térmica de cierres.</li>
+              </ul>
+              <div class="manual-quote">“Un buen cierre es el mejor resumen del día.”</div>
               <p><a href="#manual-indice">↑ Volver al índice</a></p>
             </aside>
           </div>

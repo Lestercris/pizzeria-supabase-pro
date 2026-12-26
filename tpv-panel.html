@@ -9,6 +9,7 @@
   <script src="auth.js?v=2"></script>
   <link rel="stylesheet" href="tpv-panel.css?v=1">
   <link rel="stylesheet" href="tpv-inventario.css?v=1">
+  <link rel="stylesheet" href="tpv-reportes.css?v=1">
 </head>
 <body>
 
@@ -66,11 +67,44 @@
 
       <!-- Ventas y cierres -->
       <section id="tpv-panel-ventas" class="tpv-panel-seccion">
-        <div class="tpv-panel-card tpv-proximamente">
-          <p class="tpv-panel-kicker">Próxima fase</p>
-          <h2>Ventas y cierres</h2>
-          <p>Aquí se podrán consultar las ventas del TPV, los cierres de caja, los importes por método de pago y los informes por producto.</p>
-          <p class="tpv-proximamente-aviso">Esta sección todavía no está activa. El cierre de caja ya se hace desde la pantalla de venta.</p>
+        <div class="tpv-panel-card">
+          <div class="tpv-panel-cabecera-reporte">
+            <div>
+              <p class="tpv-panel-kicker">Informes del TPV</p>
+              <h2>Ventas y cierres</h2>
+              <p>Consulta las ventas realizadas, los cierres de caja, los métodos de pago y los productos más vendidos.</p>
+            </div>
+            <button type="button" class="tpv-panel-btn" id="rep-actualizar">🔄 Actualizar</button>
+          </div>
+
+          <div class="rep-filtros">
+            <label>Desde<input type="date" id="rep-desde"></label>
+            <label>Hasta<input type="date" id="rep-hasta"></label>
+            <label>Sesión<select id="rep-sesion"><option value="">Todas las sesiones</option></select></label>
+            <button type="button" class="tpv-panel-btn" id="rep-aplicar">Aplicar</button>
+            <button type="button" class="tpv-panel-btn tpv-panel-btn-secundario" id="rep-csv">⬇️ Exportar CSV</button>
+            <button type="button" class="tpv-panel-btn tpv-panel-btn-secundario" id="rep-imprimir">🖨️ Imprimir / PDF</button>
+          </div>
+
+          <div id="rep-resumen" class="rep-resumen"></div>
+
+          <div class="rep-grid">
+            <div class="rep-bloque">
+              <h3>Cierres de caja</h3>
+              <div id="rep-sesiones" class="rep-sesiones"></div>
+            </div>
+            <div class="rep-bloque">
+              <h3>Métodos de pago</h3>
+              <div id="rep-metodos" class="rep-metodos"></div>
+              <h3>Productos más vendidos</h3>
+              <div id="rep-productos" class="rep-productos"></div>
+            </div>
+          </div>
+
+          <div class="rep-bloque">
+            <h3>Ventas</h3>
+            <div id="rep-ventas" class="rep-tabla-wrap"></div>
+          </div>
         </div>
       </section>
 
@@ -124,7 +158,8 @@
     </main>
   </div>
 
-  <script src="tpv-panel.js?v=1"></script>
+  <script src="tpv-panel.js?v=2"></script>
   <script src="tpv-inventario.js?v=1"></script>
+  <script src="tpv-reportes.js?v=1"></script>
 </body>
 </html>
