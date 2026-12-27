@@ -42,6 +42,8 @@ window.SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXB
   let guardandoPago = false;
   let guardandoCierre = false;
   let toastTimer = null;
+  let notaProductoId = null;
+  let confirmarCallback = null;
 
   function $(id) { return document.getElementById(id); }
 
@@ -361,18 +363,53 @@ window.SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXB
 
   function cambiarNota(id) {
     if (!carrito[id]) return;
-    const actual = carrito[id].notas || '';
-    const nueva = window.prompt('Nota para cocina (sin cebolla, bien hecha, etc.):', actual);
-    if (nueva === null) return;
-    carrito[id].notas = nueva.trim().slice(0, 200);
+    notaProductoId = id;
+    $('tpv-nota-producto').textContent = carrito[id].producto.nombre;
+    $('tpv-nota-texto').value = carrito[id].notas || '';
+    $('tpv-modal-nota').hidden = false;
+    setTimeout(function () { $('tpv-nota-texto').focus(); }, 0);
+  }
+
+  function cerrarNota() {
+    const modal = $('tpv-modal-nota');
+    if (modal) modal.hidden = true;
+    notaProductoId = null;
+  }
+
+  function guardarNota() {
+    if (notaProductoId && carrito[notaProductoId]) {
+      carrito[notaProductoId].notas = $('tpv-nota-texto').value.trim().slice(0, 200);
+    }
+    cerrarNota();
     renderCarrito();
+  }
+
+  function mostrarConfirmacion(titulo, mensaje, textoBoton, accion) {
+    $('tpv-confirmar-titulo').textContent = titulo;
+    $('tpv-confirmar-texto').textContent = mensaje;
+    $('tpv-btn-confirmar-accion').textContent = textoBoton || 'Confirmar';
+    confirmarCallback = typeof accion === 'function' ? accion : null;
+    $('tpv-modal-confirmar').hidden = false;
+  }
+
+  function cerrarConfirmacion() {
+    const modal = $('tpv-modal-confirmar');
+    if (modal) modal.hidden = true;
+    confirmarCallback = null;
+  }
+
+  function ejecutarConfirmacion() {
+    const accion = confirmarCallback;
+    cerrarConfirmacion();
+    if (accion) accion();
   }
 
   function vaciarCarrito() {
     if (!Object.keys(carrito).length) return;
-    if (!window.confirm('¿Vaciar el ticket actual?')) return;
-    carrito = {};
-    renderCarrito();
+    mostrarConfirmacion('Vaciar ticket', 'Se quitarán todos los productos del ticket actual.', 'Vaciar', function () {
+      carrito = {};
+      renderCarrito();
+    });
   }
 
   function renderCarrito() {
@@ -1030,10 +1067,11 @@ window.SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXB
   /* ---------- Salida ---------- */
 
   function salirDelTpv() {
-    if (!window.confirm('¿Salir del TPV?')) return;
-    AuthGuard.clearSession();
-    localStorage.removeItem('cocina_nombre');
-    window.location.replace('admin.html');
+    mostrarConfirmacion('Salir del TPV', 'Se cerrará la sesión actual. ¿Quieres salir?', 'Salir', function () {
+      AuthGuard.clearSession();
+      localStorage.removeItem('cocina_nombre');
+      window.location.replace('admin.html');
+    });
   }
 
   /* ---------- Eventos ---------- */
@@ -1143,6 +1181,13 @@ window.SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXB
 
     $('tpv-cerrar-pago').addEventListener('click', function () { $('tpv-modal-pago').hidden = true; });
     $('tpv-btn-confirmar-pago').addEventListener('click', confirmarCobro);
+
+    $('tpv-cerrar-nota').addEventListener('click', cerrarNota);
+    $('tpv-btn-cancelar-nota').addEventListener('click', cerrarNota);
+    $('tpv-btn-guardar-nota').addEventListener('click', guardarNota);
+    $('tpv-cerrar-confirmar').addEventListener('click', cerrarConfirmacion);
+    $('tpv-btn-cancelar-confirmar').addEventListener('click', cerrarConfirmacion);
+    $('tpv-btn-confirmar-accion').addEventListener('click', ejecutarConfirmacion);
 
     $('tpv-btn-imprimir-ticket').addEventListener('click', imprimirTicket);
     $('tpv-btn-nueva-venta').addEventListener('click', function () {

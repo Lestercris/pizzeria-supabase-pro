@@ -115,7 +115,8 @@ body {
 .tpv-servicio { font-size: 0.95rem; }
 .tpv-campo { font-size: 0.86rem; }
 .tpv-campo input,
-.tpv-campo select { font-size: 1rem; }
+.tpv-campo select,
+.tpv-campo textarea { font-size: 1rem; }
 .tpv-categoria { font-size: 0.92rem; }
 
 .tpv-producto-info strong { font-size: 1rem; }

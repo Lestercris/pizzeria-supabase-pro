@@ -1240,7 +1240,7 @@
              if (typeof window.stripePaymentUrl !== 'undefined' && window.stripePaymentUrl) {
                 window.location.href = window.stripePaymentUrl;
              } else {
-                alert('Pedido guardado. Falta configurar la URL de pago de Stripe en el panel de administración.');
+                mostrarMensaje('Pedido guardado. Falta configurar la URL de pago de Stripe en el panel de administración.', 'error');
                 carrito = {}; 
                 renderCarrito(); 
              }

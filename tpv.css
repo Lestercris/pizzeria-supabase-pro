@@ -205,7 +205,8 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
   color: #6d5e53;
 }
 .tpv-campo input,
-.tpv-campo select {
+.tpv-campo select,
+.tpv-campo textarea {
   width: 100%;
   padding: 11px 12px;
   border: 1px solid #d9cdc0;
@@ -215,8 +216,15 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
   color: var(--texto);
   min-height: 44px;
 }
+.tpv-campo textarea {
+  min-height: 88px;
+  resize: vertical;
+  line-height: 1.45;
+  font-family: inherit;
+}
 .tpv-campo input:focus,
 .tpv-campo select:focus,
+.tpv-campo textarea:focus,
 .tpv-buscador-fila input:focus { outline: 2px solid rgba(192, 57, 43, 0.28); border-color: var(--rojo); }
 
 /* ---------- Buscador y categorías ---------- */

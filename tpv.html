@@ -7,8 +7,8 @@
   <meta name="theme-color" content="#c0392b">
   <title>TPV · Pizzería Hermanos Rivas</title>
   <script src="auth.js?v=2"></script>
-  <link rel="stylesheet" href="tpv.css?v=4">
-  <link rel="stylesheet" href="tpv-accesible.css?v=13">
+  <link rel="stylesheet" href="tpv.css?v=5">
+  <link rel="stylesheet" href="tpv-accesible.css?v=14">
 </head>
 <body>
 
@@ -156,6 +156,45 @@
     </div>
   </div>
 
+  <!-- Nota para cocina -->
+  <div id="tpv-modal-nota" class="tpv-modal" hidden>
+    <div class="tpv-modal-box tpv-modal-box-pequena" role="dialog" aria-modal="true" aria-labelledby="tpv-nota-titulo">
+      <div class="tpv-modal-head">
+        <div>
+          <p class="tpv-kicker">Cocina</p>
+          <h2 id="tpv-nota-titulo">Nota para cocina</h2>
+        </div>
+        <button type="button" class="tpv-cerrar" id="tpv-cerrar-nota" aria-label="Cerrar">×</button>
+      </div>
+      <p id="tpv-nota-producto" class="tpv-modal-texto"></p>
+      <label class="tpv-campo">Nota (opcional)
+        <textarea id="tpv-nota-texto" rows="3" maxlength="200" placeholder="Sin cebolla, bien hecha, etc."></textarea>
+      </label>
+      <div class="tpv-modal-acciones">
+        <button type="button" class="tpv-btn" id="tpv-btn-cancelar-nota">Cancelar</button>
+        <button type="button" class="tpv-btn-principal" id="tpv-btn-guardar-nota">Guardar nota</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmación -->
+  <div id="tpv-modal-confirmar" class="tpv-modal" hidden>
+    <div class="tpv-modal-box tpv-modal-box-pequena" role="dialog" aria-modal="true" aria-labelledby="tpv-confirmar-titulo">
+      <div class="tpv-modal-head">
+        <div>
+          <p class="tpv-kicker">Confirmar</p>
+          <h2 id="tpv-confirmar-titulo">Confirmar</h2>
+        </div>
+        <button type="button" class="tpv-cerrar" id="tpv-cerrar-confirmar" aria-label="Cerrar">×</button>
+      </div>
+      <p id="tpv-confirmar-texto" class="tpv-modal-texto"></p>
+      <div class="tpv-modal-acciones">
+        <button type="button" class="tpv-btn" id="tpv-btn-cancelar-confirmar">Cancelar</button>
+        <button type="button" class="tpv-btn-principal" id="tpv-btn-confirmar-accion">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Movimiento de caja -->
   <div id="tpv-modal-movimiento" class="tpv-modal" hidden>
     <div class="tpv-modal-box tpv-modal-box-pequena" role="dialog" aria-modal="true" aria-labelledby="tpv-movimiento-titulo">
@@ -217,6 +256,6 @@
 
   <div id="tpv-toast" class="tpv-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="tpv.js?v=10"></script>
+  <script src="tpv.js?v=11"></script>
 </body>
 </html>

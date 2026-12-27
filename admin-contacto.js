@@ -309,6 +309,37 @@
     });
   }
 
+  function mostrarEmailParaCopiar(email) {
+    let modal = document.getElementById('modal-copiar-email');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.className = 'modal';
+      modal.id = 'modal-copiar-email';
+      modal.style.display = 'none';
+      modal.innerHTML =
+        '<div class="modal-content">' +
+          '<h2 style="margin-bottom: 14px; color: var(--primary);">Email del cliente</h2>' +
+          '<p style="color:#555; font-size:0.9rem; margin-bottom:10px;">No se pudo copiar automáticamente. Selecciona el email y cópialo con Ctrl + C.</p>' +
+          '<input id="email-para-copiar" type="text" readonly>' +
+          '<div class="modal-acciones">' +
+            '<button type="button" class="btn" id="cerrar-email-para-copiar" style="width:auto; background:#95a5a6;">Cerrar</button>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(modal);
+      modal.addEventListener('click', function (evento) {
+        if (evento.target === modal) modal.style.display = 'none';
+      });
+      document.getElementById('cerrar-email-para-copiar').addEventListener('click', function () {
+        modal.style.display = 'none';
+      });
+    }
+    const input = document.getElementById('email-para-copiar');
+    input.value = email;
+    modal.style.display = 'flex';
+    input.focus();
+    input.select();
+  }
+
   function copiarEmailMensaje(id) {
     const mensaje = mensajesGlobal.find(function (m) { return String(m.id) === String(id); });
     if (!mensaje || !mensaje.email) return;
@@ -317,10 +348,10 @@
       navigator.clipboard.writeText(mensaje.email).then(function () {
         mostrarAlerta('Email copiado: ' + mensaje.email);
       }).catch(function () {
-        window.prompt('Copia el email del cliente:', mensaje.email);
+        mostrarEmailParaCopiar(mensaje.email);
       });
     } else {
-      window.prompt('Copia el email del cliente:', mensaje.email);
+      mostrarEmailParaCopiar(mensaje.email);
     }
   }
 
