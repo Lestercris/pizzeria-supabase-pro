@@ -20,7 +20,7 @@ window.SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXB
   }
 
   if (sesion.rol !== 'admin' && sesion.rol !== 'super_admin') {
-    if (sesion.rol === 'cajero') window.location.replace('tpv.html');
+    if (sesion.rol === 'cajero') window.location.replace('tpv.html?v=2');
     else if (sesion.rol === 'cocina') window.location.replace('cocina.html');
     else window.location.replace('admin.html');
     return;

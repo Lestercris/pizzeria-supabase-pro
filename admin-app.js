@@ -116,7 +116,7 @@ async function login() {
 
     if (rolReal === 'cajero') {
       AuthGuard.saveSession(email, rolReal, accessToken, false, refreshToken, expiresAt);
-      window.location.href = 'tpv.html';
+      window.location.href = 'tpv.html?v=2';
       return;
     }
 
@@ -328,7 +328,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const session = AuthGuard.getSession();
   if (session) {
     if (session.rol === 'cocina') { window.location.replace('cocina.html'); return; }
-    if (session.rol === 'cajero') { window.location.replace('tpv.html'); return; }
+    if (session.rol === 'cajero') { window.location.replace('tpv.html?v=2'); return; }
     document.getElementById('login-screen').style.display = 'none';
     document.getElementById('sidebar').classList.remove('hidden-panel');
     document.getElementById('main-panel').classList.remove('hidden-panel');
