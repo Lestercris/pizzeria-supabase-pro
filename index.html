@@ -205,6 +205,7 @@
     .tipo-entrega { display: flex; gap: 8px; margin-top: 10px; }
     .tipo-entrega label { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 4px; border: 1px solid #ddd; border-radius: 8px; font-size: 0.88rem; cursor: pointer; }
     .tipo-entrega input { width: auto; margin: 0; }
+    .tipo-entrega label.opcion-deshabilitada { opacity: 0.45; filter: grayscale(1); cursor: not-allowed; }
     .btn-pagar { width: 100%; background: #27ae60; color: white; border: none; padding: 14px; border-radius: 8px; cursor: pointer; font-size: 1rem; font-weight: bold; margin-top: 12px; transition: background 0.2s; }
     .btn-pagar:hover { background: #229954; }
     .btn-pagar:disabled { background: #aaa; cursor: not-allowed; }
@@ -455,13 +456,13 @@
             <span id="total">€0.00</span>
           </div>
           <div class="tipo-entrega" role="radiogroup" aria-label="Tipo de entrega">
-            <label><input type="radio" name="tipo-entrega" value="domicilio" checked onchange="actualizarTipoEntrega()"> 🛵 A domicilio</label>
-            <label><input type="radio" name="tipo-entrega" value="recogida" onchange="actualizarTipoEntrega()"> 🏪 Recogida</label>
+            <label class="opcion-deshabilitada" title="Envío a domicilio no disponible por ahora"><input type="radio" name="tipo-entrega" value="domicilio" disabled onchange="actualizarTipoEntrega()"> 🛵 A domicilio</label>
+            <label><input type="radio" name="tipo-entrega" value="recogida" checked onchange="actualizarTipoEntrega()"> 🏪 Recogida</label>
           </div>
           <input type="text" id="nombre" placeholder="Tu nombre" required>
           <input type="email" id="email" placeholder="Tu email" required>
           <input type="tel" id="telefono" placeholder="Tu teléfono" required>
-          <input type="text" id="direccion" placeholder="Dirección de entrega" required>
+          <input type="text" id="direccion" placeholder="Dirección de entrega" style="display:none">
           <input type="text" id="notas" placeholder="Observaciones (Ej: Sin cebolla, extra queso)">
           
           <button class="btn-pagar" id="btn-pagar" type="button" onclick="procesarPedido()" disabled>
@@ -1430,7 +1431,7 @@
       const campo = document.getElementById(id);
       if (campo) campo.addEventListener('input', actualizarBotonWhatsApp);
     });
-    actualizarBotonWhatsApp();
+    actualizarTipoEntrega();
 
         window.addEventListener('DOMContentLoaded', async function () { 
       document.getElementById('year').textContent = new Date().getFullYear();
