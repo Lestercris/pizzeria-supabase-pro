@@ -206,6 +206,8 @@
     .tipo-entrega label { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 4px; border: 1px solid #ddd; border-radius: 8px; font-size: 0.88rem; cursor: pointer; }
     .tipo-entrega input { width: auto; margin: 0; }
     .tipo-entrega label.opcion-deshabilitada { opacity: 0.45; filter: grayscale(1); cursor: not-allowed; }
+    .acepta-privacidad { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; font-size: 0.82rem; text-align: left; cursor: pointer; }
+    .acepta-privacidad input { width: auto; margin-top: 2px; }
     .btn-pagar { width: 100%; background: #27ae60; color: white; border: none; padding: 14px; border-radius: 8px; cursor: pointer; font-size: 1rem; font-weight: bold; margin-top: 12px; transition: background 0.2s; }
     .btn-pagar:hover { background: #229954; }
     .btn-pagar:disabled { background: #aaa; cursor: not-allowed; }
@@ -464,6 +466,7 @@
           <input type="tel" id="telefono" placeholder="Tu teléfono" required>
           <input type="text" id="direccion" placeholder="Dirección de entrega" style="display:none">
           <input type="text" id="notas" placeholder="Observaciones (Ej: Sin cebolla, extra queso)">
+          <label class="acepta-privacidad"><input type="checkbox" id="acepta-privacidad" onchange="actualizarBotonWhatsApp()"> <span>He leído y acepto la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a> y el tratamiento de mis datos para gestionar mi pedido.</span></label>
           
           <button class="btn-pagar" id="btn-pagar" type="button" onclick="procesarPedido()" disabled>
               Añade productos al carrito
@@ -555,7 +558,7 @@
       </div>
     </div>
     <div class="footer-bottom">
-      &copy; <span id="year"></span> <span id="footer-nombre">Pizzería Hermanos Rivas</span>. Todos los derechos reservados. · <a href="menu.html">Menú completo</a> · <a href="#contacto">Contacto</a> · <a href="https://www.facebook.com/share/1Jd8zap244/" target="_blank" rel="noopener noreferrer">Facebook</a>
+      &copy; <span id="year"></span> <span id="footer-nombre">Pizzería Hermanos Rivas</span>. Todos los derechos reservados. · <a href="menu.html">Menú completo</a> · <a href="#contacto">Contacto</a> · <a href="https://www.facebook.com/share/1Jd8zap244/" target="_blank" rel="noopener noreferrer">Facebook</a> · <a href="privacidad.html">Política de privacidad</a>
     </div>
   </footer>
 
@@ -1181,6 +1184,9 @@
       if (!email.includes('@') || !email.includes('.')) {
         mostrarMensaje('Por favor, introduce un correo válido.', 'error'); return;
       }
+      if (!document.getElementById('acepta-privacidad').checked) {
+        mostrarMensaje('Por favor, acepta la política de privacidad para enviar tu pedido.', 'error'); return;
+      }
       
       const items = Object.keys(carrito).map(function (id) { return { id: id, cantidad: carrito[id].cantidad }; });
       if (items.length === 0) { 
@@ -1422,8 +1428,10 @@
       const telefono = document.getElementById('telefono');
       const direccion = document.getElementById('direccion');
       if (!btn || !nombre || !email || !telefono || !direccion) return;
+      const acepta = document.getElementById('acepta-privacidad');
       const datosCompletos = nombre.value.trim() !== '' && email.value.includes('@') && email.value.includes('.')
-        && telefono.value.replace(/\D/g, '').length >= 9 && (esRecogida() || direccion.value.trim() !== '');
+        && telefono.value.replace(/\D/g, '').length >= 9 && (esRecogida() || direccion.value.trim() !== '')
+        && !!acepta && acepta.checked;
       btn.classList.toggle('inactivo', !datosCompletos);
       btn.setAttribute('aria-disabled', String(!datosCompletos));
       if (datosCompletos) { btn.removeAttribute('tabindex'); } else { btn.setAttribute('tabindex', '-1'); }
