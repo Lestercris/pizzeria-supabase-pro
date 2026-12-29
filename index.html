@@ -202,6 +202,9 @@
     .carrito-vacio { color: #999; font-style: italic; text-align: center; padding: 15px 0; }
     .total { display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: bold; margin-top: 15px; padding-top: 15px; border-top: 2px solid #c0392b; color: #c0392b; }
     .carrito input { width: 100%; padding: 9px; margin-top: 8px; border: 1px solid #ddd; border-radius: 8px; font-size: 0.9rem; }
+    .tipo-entrega { display: flex; gap: 8px; margin-top: 10px; }
+    .tipo-entrega label { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 4px; border: 1px solid #ddd; border-radius: 8px; font-size: 0.88rem; cursor: pointer; }
+    .tipo-entrega input { width: auto; margin: 0; }
     .btn-pagar { width: 100%; background: #27ae60; color: white; border: none; padding: 14px; border-radius: 8px; cursor: pointer; font-size: 1rem; font-weight: bold; margin-top: 12px; transition: background 0.2s; }
     .btn-pagar:hover { background: #229954; }
     .btn-pagar:disabled { background: #aaa; cursor: not-allowed; }
@@ -450,6 +453,10 @@
           <div class="total">
             <span>Total:</span>
             <span id="total">€0.00</span>
+          </div>
+          <div class="tipo-entrega" role="radiogroup" aria-label="Tipo de entrega">
+            <label><input type="radio" name="tipo-entrega" value="domicilio" checked onchange="actualizarTipoEntrega()"> 🛵 A domicilio</label>
+            <label><input type="radio" name="tipo-entrega" value="recogida" onchange="actualizarTipoEntrega()"> 🏪 Recogida</label>
           </div>
           <input type="text" id="nombre" placeholder="Tu nombre" required>
           <input type="email" id="email" placeholder="Tu email" required>
@@ -1164,9 +1171,10 @@
       const direccion = document.getElementById('direccion').value.trim();
       const notas = document.getElementById('notas').value.trim();
       const btn = document.getElementById('btn-pagar');
+      const recogida = esRecogida();
 
-      if (!nombre || !email || !telefono || !direccion) { 
-        mostrarMensaje('Por favor, completa tu nombre, email, teléfono y dirección.', 'error'); return; 
+      if (!nombre || !email || !telefono || (!recogida && !direccion)) { 
+        mostrarMensaje(recogida ? 'Por favor, completa tu nombre, email y teléfono.' : 'Por favor, completa tu nombre, email, teléfono y dirección.', 'error'); return; 
       }
       if (!email.includes('@') || !email.includes('.')) {
         mostrarMensaje('Por favor, introduce un correo válido.', 'error'); return;
@@ -1198,9 +1206,12 @@
 
       try {
         const orderId = 'PED-' + Date.now();
+        // Código corto para corroborar en tienda que quien recoge
+        // es la persona que hizo el pedido (nombre + código).
+        const codigoRecogida = recogida ? String(Math.floor(1000 + Math.random() * 9000)) : '';
         const datosPedido = {
           order_id: orderId, nombre_cliente: nombre, email_cliente: email,
-          telefono: telefono, direccion: direccion,
+          telefono: telefono, direccion: recogida ? 'Recogida en tienda · Código ' + codigoRecogida : direccion,
           detalle: JSON.stringify(detalle), // 🔥 GUARDAMOS COMO JSON (Lista real)
           total: total,
           estado: 'Pendiente'
@@ -1235,7 +1246,7 @@
         if (!response.ok) throw new Error('Error al guardar en base de datos');
 
         if (stripeHabilitado) {
-          mostrarMensaje('Pedido guardado. Redirigiendo al pago seguro...', 'ok');
+          mostrarMensaje(recogida ? 'Pedido guardado. Tu código de recogida es ' + codigoRecogida + ': te lo pediremos junto a tu nombre al entregar el pedido. Redirigiendo al pago seguro...' : 'Pedido guardado. Redirigiendo al pago seguro...', 'ok');
           
           setTimeout(() => {
              if (typeof window.stripePaymentUrl !== 'undefined' && window.stripePaymentUrl) {
@@ -1259,7 +1270,8 @@
             `----------------------\n` +
             `🎫 *Ticket:* *${orderId}*\n` +
             `💰 *TOTAL:* ${moneda(total)}\n\n` +
-            `👤 *CLIENTE:*\n📝 ${nombre}\n📞 ${telefono || 'No especificado'}\n📍 ${direccion || 'Recogida en tienda'}\n\n` +
+            `👤 *CLIENTE:*\n📝 ${nombre}\n📞 ${telefono || 'No especificado'}\n📍 ${recogida ? 'Recogida en tienda' : direccion}\n` +
+            (recogida ? `🔐 *Código de recogida:* *${codigoRecogida}* (pedirlo junto al nombre al entregar)\n` : '') + `\n` +
             `🛒 *PRODUCTOS:*\n`;
 
           detalle.forEach((prod, idx) => {
@@ -1271,7 +1283,7 @@
 
           const msg = encodeURIComponent(mensajeWsp);
           const numLimpio = telefonoNegocio.replace(/\D/g, ''); 
-          mostrarMensaje('¡Pedido guardado! Si WhatsApp no se abre, pulsa el icono verde.', 'ok');          
+          mostrarMensaje(recogida ? '¡Pedido guardado! Tu código de recogida es ' + codigoRecogida + ': guárdalo, te lo pediremos junto a tu nombre al entregar el pedido.' : '¡Pedido guardado! Si WhatsApp no se abre, pulsa el icono verde.', 'ok');          
             
           carrito = {}; 
           renderCarrito(); 
@@ -1284,6 +1296,7 @@
         document.getElementById('telefono').value = '';
         document.getElementById('direccion').value = '';
         document.getElementById('notas').value = '';
+        actualizarBotonWhatsApp();
 
       } catch (error) {
         mostrarMensaje('Error de conexión. Inténtalo de nuevo.', 'error');
@@ -1384,9 +1397,22 @@
       msg.textContent = texto; 
       msg.className = 'mensaje ' + tipo; 
     }
+    function esRecogida() {
+      const elegido = document.querySelector('input[name="tipo-entrega"]:checked');
+      return !!elegido && elegido.value === 'recogida';
+    }
+    function actualizarTipoEntrega() {
+      const direccion = document.getElementById('direccion');
+      if (direccion) {
+        direccion.style.display = esRecogida() ? 'none' : '';
+        direccion.required = !esRecogida();
+      }
+      actualizarBotonWhatsApp();
+    }
+
     // El botón flotante de WhatsApp solo se activa cuando el cliente
-    // ha completado sus datos obligatorios (nombre, email válido,
-    // teléfono y dirección).
+    // ha completado sus datos obligatorios (nombre, email válido y
+    // teléfono; la dirección solo si es entrega a domicilio).
     function actualizarBotonWhatsApp() {
       const btn = document.getElementById('wa-float-btn');
       const nombre = document.getElementById('nombre');
@@ -1395,7 +1421,7 @@
       const direccion = document.getElementById('direccion');
       if (!btn || !nombre || !email || !telefono || !direccion) return;
       const datosCompletos = nombre.value.trim() !== '' && email.value.includes('@') && email.value.includes('.')
-        && telefono.value.replace(/\D/g, '').length >= 9 && direccion.value.trim() !== '';
+        && telefono.value.replace(/\D/g, '').length >= 9 && (esRecogida() || direccion.value.trim() !== '');
       btn.classList.toggle('inactivo', !datosCompletos);
       btn.setAttribute('aria-disabled', String(!datosCompletos));
       if (datosCompletos) { btn.removeAttribute('tabindex'); } else { btn.setAttribute('tabindex', '-1'); }
