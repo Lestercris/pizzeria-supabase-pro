@@ -407,6 +407,7 @@
     ]
   }
   </script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body>
 
@@ -468,6 +469,8 @@
           <input type="text" id="notas" placeholder="Observaciones (Ej: Sin cebolla, extra queso)">
           <label class="acepta-privacidad"><input type="checkbox" id="acepta-privacidad" onchange="actualizarBotonWhatsApp()"> <span>He leído y acepto la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a> y el tratamiento de mis datos para gestionar mi pedido.</span></label>
           
+          <input type="text" id="website-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+          <div class="cf-turnstile" data-sitekey="0x4AAAAAAHJmWJq1EZgATKMw" data-appearance="interaction-only" data-action="pedido" style="margin-top:10px"></div>
           <button class="btn-pagar" id="btn-pagar" type="button" onclick="procesarPedido()" disabled>
               Añade productos al carrito
           </button>
@@ -1225,33 +1228,33 @@
           estado: 'Pendiente'
         };
 
-        const cabecerasPedido = {
-          'apikey': SUPABASE_ANON_KEY,
-          'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
-          'Content-Type': 'application/json'
-        };
-
-        let response = await fetch(SUPABASE_URL + '/rest/v1/pedidos', {
-          method: 'POST',
-          headers: cabecerasPedido,
-          body: JSON.stringify(Object.assign({}, datosPedido, { items: items }))
-        });
-
-        // Mientras no se haya ejecutado el SQL de stock web, el pedido
-        // sigue guardándose sin items para no romper la compra.
-        if (!response.ok) {
-          let textoError = '';
-          try { textoError = await response.clone().text(); } catch (e) { /* sin cuerpo */ }
-          if (response.status === 400 && textoError.indexOf('items') !== -1) {
-            response = await fetch(SUPABASE_URL + '/rest/v1/pedidos', {
-              method: 'POST',
-              headers: cabecerasPedido,
-              body: JSON.stringify(datosPedido)
-            });
-          }
+        // Antispam: el pedido pasa por la puerta de enlace, que verifica
+        // Turnstile y los limites antes de guardarlo. Ya no va directo a Supabase.
+        const tokenEl = document.querySelector('[name="cf-turnstile-response"]');
+        const turnstileToken = tokenEl ? tokenEl.value : '';
+        if (!turnstileToken) {
+          mostrarMensaje('Espera un segundo a que se complete la verificacion de seguridad e intentalo de nuevo.', 'error');
+          btn.disabled = false; btn.style.background = '#27ae60'; btn.textContent = 'Pagar y Enviar Pedido';
+          return;
         }
-
-        if (!response.ok) throw new Error('Error al guardar en base de datos');
+        let response = await fetch('https://pizzeria-antispam-gateway.vercel.app/api/pedido', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(Object.assign({}, datosPedido, {
+            items: items,
+            turnstileToken: turnstileToken,
+            website: document.getElementById('website-hp').value,
+            formStartedAt: window.__formStartedAt || (Date.now() - 10000)
+          }))
+        });
+        if (window.turnstile) { try { turnstile.reset(); } catch (e) { /* sin widget */ } }
+        if (!response.ok) {
+          let msg = 'No se pudo guardar el pedido. Intentalo de nuevo.';
+          try { const j = await response.json(); if (j && j.msg) msg = j.msg; } catch (e) { /* sin cuerpo */ }
+          mostrarMensaje(msg, 'error');
+          btn.disabled = false; btn.style.background = '#27ae60'; btn.textContent = 'Pagar y Enviar Pedido';
+          return;
+        }
 
         if (stripeHabilitado) {
           mostrarMensaje(recogida ? 'Pedido guardado. Tu código de recogida es ' + codigoRecogida + ': te lo pediremos junto a tu nombre al entregar el pedido. Redirigiendo al pago seguro...' : 'Pedido guardado. Redirigiendo al pago seguro...', 'ok');
@@ -1317,6 +1320,7 @@
         }
       }
     }
+    window.__formStartedAt = Date.now();
     async function cargarResenasPublicas() {
       try {
         const response = await fetch(SUPABASE_URL + '/rest/v1/resenas?select=*&aprobada=eq.true&order=fecha.desc&limit=5', {
