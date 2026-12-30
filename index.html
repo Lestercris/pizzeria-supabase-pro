@@ -470,7 +470,7 @@
           <label class="acepta-privacidad"><input type="checkbox" id="acepta-privacidad" onchange="actualizarBotonWhatsApp()"> <span>He leído y acepto la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a> y el tratamiento de mis datos para gestionar mi pedido.</span></label>
           
           <input type="text" id="website-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
-          <div class="cf-turnstile" data-sitekey="0x4AAAAAAHJmWJqlEZgATKMW" data-appearance="interaction-only" data-action="pedido" style="margin-top:10px"></div>
+          <div id="ts-pedido" class="cf-turnstile" data-sitekey="0x4AAAAAAHJmWJqlEZgATKMW" data-appearance="interaction-only" data-action="pedido" style="margin-top:10px"></div>
           <button class="btn-pagar" id="btn-pagar" type="button" onclick="procesarPedido()" disabled>
               Añade productos al carrito
           </button>
@@ -555,6 +555,8 @@
             <option value="1">★☆☆☆☆ (Muy malo)</option>
           </select>
           <textarea id="res-comentario" placeholder="¿Qué te pareció la pizza?" style="width: 100%; padding: 8px; margin-bottom: 8px; border-radius: 5px; border: none; resize: vertical; font-family: inherit;" rows="2"></textarea>
+          <input type="text" id="res-website-hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+          <div id="ts-resena" class="cf-turnstile" data-sitekey="0x4AAAAAAHJmWJqlEZgATKMW" data-appearance="interaction-only" data-action="resena" style="margin-bottom:8px"></div>
           <button type="button" onclick="enviarResena(this)" style="background: #c0392b; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%;">Enviar Reseña</button>
           <div id="res-msg" style="font-size: 0.8rem; margin-top: 8px; display: none; text-align: center;"></div>
         </div>
@@ -1230,7 +1232,7 @@
 
         // Antispam: el pedido pasa por la puerta de enlace, que verifica
         // Turnstile y los limites antes de guardarlo. Ya no va directo a Supabase.
-        const tokenEl = document.querySelector('[name="cf-turnstile-response"]');
+        const tokenEl = document.querySelector('#ts-pedido [name="cf-turnstile-response"]');
         const turnstileToken = tokenEl ? tokenEl.value : '';
         if (!turnstileToken) {
           mostrarMensaje('Espera un segundo a que se complete la verificacion de seguridad e intentalo de nuevo.', 'error');
@@ -1373,20 +1375,21 @@
       btn.textContent = 'Enviando...';
 
       try {
-        const response = await fetch(SUPABASE_URL + '/rest/v1/resenas', {
+        const tokenEl = document.querySelector('#ts-resena [name="cf-turnstile-response"]');
+        const turnstileToken = tokenEl ? tokenEl.value : '';
+        if (!turnstileToken) throw new Error('verificacion pendiente');
+        const response = await fetch('https://pizzeria-antispam-gateway.vercel.app/api/resena', {
           method: 'POST',
-          headers: { 
-            'apikey': SUPABASE_ANON_KEY, 
-            'Authorization': 'Bearer ' + SUPABASE_ANON_KEY, 
-            'Content-Type': 'application/json' 
-          },
-          body: JSON.stringify({ 
-            nombre: nombre, 
-            estrellas: parseInt(estrellas), 
-            comentario: comentario, 
-            aprobada: false 
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            nombre: nombre,
+            estrellas: parseInt(estrellas),
+            comentario: comentario,
+            turnstileToken: turnstileToken,
+            website: document.getElementById('res-website-hp').value
           })
         });
+        if (window.turnstile) { try { turnstile.reset('#ts-resena'); } catch (e) { /* sin widget */ } }
 
         if (!response.ok) throw new Error('Error al enviar');
 
